@@ -44,7 +44,11 @@
     }
     get vw() { return this.view.clientWidth; }
     get vh() { return this.view.clientHeight; }
-    get minS() { return Math.min(this.vw / this.w, this.vh / this.h) * (this.opts.minFactor || 1); }
+    // cover: never zoom out past the content's edges (no empty bands around the panorama)
+    get minS() {
+      const fw = this.vw / this.w, fh = this.vh / this.h;
+      return this.opts.cover ? Math.max(fw, fh) : Math.min(fw, fh) * (this.opts.minFactor || 1);
+    }
     get maxS() { return this.opts.maxS; }
     clamp() {
       this.s = Math.min(this.maxS, Math.max(this.minS, this.s));
@@ -242,7 +246,7 @@
     full.src = A + D.pano.src;
     const svg = $('pano-ov');
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('width', w); svg.setAttribute('height', h);
-    pano = new PanZoom($('view-pano'), $('pano-content'), w, h, { maxS: 2.2 });
+    pano = new PanZoom($('view-pano'), $('pano-content'), w, h, { maxS: 2.2, cover: true });
     drawRoutes(svg, D.routes, 'pano');
     vcMarker(pano, svg, D.visitor.pano);
     addPanelsAndSights(pano, svg, 'pano');
@@ -344,10 +348,13 @@
   function focusSight(n) {
     const s = D.sights[n - 1], pz = cur();
     const xy = view === 'pano' ? s.pano : s.map;
-    // keep the marker above the bottom sheet on phones
-    const sheetH = isDesktop() ? 0 : parseFloat(getComputedStyle($('sheet')).getPropertyValue('--card-h')) || 260;
+    // keep the marker above the bottom sheet on phones: the stage already ends above the
+    // collapsed sheet, so only the part of the open card that reaches into the stage counts
+    const cardH = isDesktop() ? 0 : parseFloat(getComputedStyle($('sheet')).getPropertyValue('--card-h')) || 260;
+    const below = window.innerHeight - $('stage').getBoundingClientRect().bottom;
+    const sheetH = Math.max(0, cardH - below);
     pz.extraBottom = sheetH;
-    const s1 = Math.max(pz.s, view === 'pano' ? pz.minS * 1.6 : 0.45);
+    const s1 = Math.max(pz.s, view === 'pano' ? pz.minS * 1.25 : 0.45);
     pz.s = Math.min(pz.maxS, Math.max(pz.minS, s1));
     pz.tx = pz.vw / 2 - xy[0] * pz.s;
     pz.ty = (pz.vh - sheetH) / 2 - xy[1] * pz.s;
