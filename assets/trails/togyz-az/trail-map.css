@@ -111,7 +111,7 @@ a { color: var(--yel); }
 .north::before { content: ""; position: absolute; top: -7px; border: 6px solid transparent; border-bottom: 8px solid var(--yel); }
 
 /* floating buttons */
-.fab { position: absolute; z-index: 3; right: 12px; bottom: calc(var(--sheet-peek) + 14px); display: flex; flex-direction: column; gap: 8px; }
+.fab { position: absolute; z-index: 3; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
 .fab__btn {
   width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line);
   background: rgba(15, 23, 19, .92); font-size: 26px; font-weight: 500; line-height: 1; display: grid; place-items: center;
@@ -119,7 +119,7 @@ a { color: var(--yel); }
 .fab__gps svg { width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2; }
 .fab__gps.is-on { background: #2f8cff; border-color: #2f8cff; }
 .toast {
-  position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(var(--sheet-peek) + 16px);
+  position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); bottom: 16px;
   max-width: calc(100% - 100px); margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--blk);
   font-size: 14px; font-weight: 500; text-align: center;
 }
@@ -213,5 +213,11 @@ a { color: var(--yel); }
   .sheet__body { padding-top: 4px; }
   :root { --sheet-peek: 0px; }
   .bar__title p { font-size: 14px; }
+}
+/* phones: the collapsed sheet gets its own strip at the bottom, so the map, its controls
+   and the panorama's lower edge are never underneath it; its list is hidden while collapsed */
+@media (max-width: 899.98px) {
+  .app { padding-bottom: calc(var(--sheet-peek) + env(safe-area-inset-bottom, 0px)); }
+  .sheet:not(.is-open):not(.is-card) .sheet__body { visibility: hidden; transition: visibility 0s linear .28s; }
 }
 @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
