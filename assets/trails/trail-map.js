@@ -4,6 +4,9 @@
   'use strict';
   const T = window.TRAIL || {};
   const A = T.assets || './';
+  // data files are fetched with the site build in the URL: an offline cache left by an older version of the page
+  // can then never hand this code data in an older format (it happened after the route update of 1 Dec)
+  const V = T.build ? '?v=' + T.build : '';
   const NS = 'http://www.w3.org/2000/svg';
   const $ = (id) => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
@@ -296,13 +299,13 @@
 
   // photos are optional: a missing photos.json must not stop the map
   let PHOTOS = {};
-  const photosReady = T.photos ? fetch(A + 'photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({});
+  const photosReady = T.photos ? fetch(A + 'photos.json' + V).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({});
   // the map starts from data.json alone; photos fill in when (and if) their list arrives
   photosReady.then((photos) => {
     PHOTOS = photos || {};
     if (D && active && PHOTOS[active]) { renderPhotos(active); sizeCard(); }
   });
-  fetch(A + 'data.json').then((r) => r.json())
+  fetch(A + 'data.json' + V).then((r) => r.json())
     .then(init)
     .catch(() => toast('Не удалось загрузить данные карты. Проверьте связь.', 8000));
 
@@ -314,7 +317,7 @@
     buildHere();
     buildPano();
     // map is built lazily on first open, but prefetch the base map
-    fetch(A + 'map.svg').then((r) => r.text()).then((t) => { D._mapSvg = t; });
+    fetch(A + 'map.svg' + V).then((r) => r.text()).then((t) => { D._mapSvg = t; });
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
     $('btn-in').addEventListener('click', () => cur().zoomAt(1.6, cur().vw / 2, cur().vh / 2, true));
     $('btn-out').addEventListener('click', () => cur().zoomAt(1 / 1.6, cur().vw / 2, cur().vh / 2, true));

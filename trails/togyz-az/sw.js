@@ -1,5 +1,5 @@
 /* Offline cache for /trails/togyz-az/ — bump VERSION when assets change */
-const VERSION = 'togyz-az-v10';
+const VERSION = 'togyz-az-v11';
 const SCOPE = self.registration.scope;                      // …/trails/togyz-az/
 const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
 const ASSETS = COMMON + 'togyz-az/';
@@ -30,13 +30,15 @@ self.addEventListener('fetch', (e) => {
   // the saved copy is used offline or when the network is too slow (4 s)
   const ours = url.href.startsWith(ASSETS) || url.href === COMMON + 'trail-map.css' || url.href === COMMON + 'trail-map.js';
   if (ours && /\.(css|js|json|svg)$/.test(url.pathname)) {
+    // saved under the address without ?v=<build>, so one copy per file is kept and the precached one is found
+    const key = url.origin + url.pathname;
     e.respondWith(caches.open(VERSION).then(async (ch) => {
       const fresh = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' });
-      const hit = await ch.match(req);
+      const hit = await ch.match(key);
       // nothing saved yet: save a good reply for next time, pass any reply through as it is
-      if (!hit) return fresh.then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
+      if (!hit) return fresh.then((r) => { if (r.ok) ch.put(key, r.clone()); return r; });
       // an error reply (404/503…) counts as a failure, so the saved copy is used instead
-      const net = fresh.then((r) => { if (!r.ok) throw new Error(r.status); ch.put(req, r.clone()); return r; });
+      const net = fresh.then((r) => { if (!r.ok) throw new Error(r.status); ch.put(key, r.clone()); return r; });
       net.catch(() => {});
       return Promise.race([net, new Promise((res) => setTimeout(() => res(hit), 4000))]).catch(() => hit);
     }));
