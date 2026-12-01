@@ -1,8 +1,10 @@
 /* Offline cache for /trails/togyz-az/ — bump VERSION when assets change */
-const VERSION = 'togyz-az-v7';
+const VERSION = 'togyz-az-v8';
 const SCOPE = self.registration.scope;                      // …/trails/togyz-az/
-const ASSETS = new URL('../../assets/trails/togyz-az/', SCOPE).href;
-const PRECACHE = [SCOPE, ...['trail-map.css', 'trail-map.js', 'data.json', 'photos.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
+const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
+const ASSETS = COMMON + 'togyz-az/';
+const PRECACHE = [SCOPE, COMMON + 'trail-map.css', COMMON + 'trail-map.js',
+  ...['data.json', 'photos.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -22,7 +24,8 @@ self.addEventListener('fetch', (e) => {
   }
   // code and data (css/js/json/svg): network first so a deploy shows up on the next load;
   // the saved copy is used offline or when the network is too slow (4 s)
-  if (url.href.startsWith(ASSETS) && /\.(css|js|json|svg)$/.test(url.pathname)) {
+  const ours = url.href.startsWith(ASSETS) || url.href === COMMON + 'trail-map.css' || url.href === COMMON + 'trail-map.js';
+  if (ours && /\.(css|js|json|svg)$/.test(url.pathname)) {
     e.respondWith(caches.open(VERSION).then(async (ch) => {
       const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
         .then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });

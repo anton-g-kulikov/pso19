@@ -1,0 +1,45 @@
+/* Offline cache for /trails/abaza/ — bump VERSION when assets change */
+const VERSION = 'abaza-v1';
+const SCOPE = self.registration.scope;                      // …/trails/abaza/
+const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
+const ASSETS = COMMON + 'abaza/';
+const PRECACHE = [SCOPE, COMMON + 'trail-map.css', COMMON + 'trail-map.js',
+  ...['data.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('abaza-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // page: network first, fall back to cached page (any ?p= / ?s= variant)
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(VERSION).then((ch) => ch.put(SCOPE, c)); return r; })
+      .catch(() => caches.match(SCOPE)));
+    return;
+  }
+  // code and data (css/js/json/svg): network first so a deploy shows up on the next load;
+  // the saved copy is used offline or when the network is too slow (4 s)
+  const ours = url.href.startsWith(ASSETS) || url.href === COMMON + 'trail-map.css' || url.href === COMMON + 'trail-map.js';
+  if (ours && /\.(css|js|json|svg)$/.test(url.pathname)) {
+    e.respondWith(caches.open(VERSION).then(async (ch) => {
+      const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
+        .then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
+      const hit = await ch.match(req);
+      if (!hit) return net;
+      return Promise.race([net, new Promise((res) => setTimeout(() => res(hit), 4000))]).catch(() => hit);
+    }));
+    return;
+  }
+  // images + Google Fonts: stale-while-revalidate
+  if (url.href.startsWith(ASSETS) || url.host.endsWith('fonts.googleapis.com') || url.host.endsWith('fonts.gstatic.com')) {
+    e.respondWith(caches.open(VERSION).then((ch) => ch.match(req).then((hit) => {
+      const net = fetch(req).then((r) => { if (r.ok || r.type === 'opaque') ch.put(req, r.clone()); return r; }).catch(() => hit);
+      return hit || net;
+    })));
+  }
+});

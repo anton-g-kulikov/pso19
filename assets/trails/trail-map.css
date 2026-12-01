@@ -57,6 +57,7 @@ a { color: var(--yel); }
   width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none;
   padding: 10px 14px; text-align: left; color: var(--blk); font-weight: 700; font-size: 15px; min-height: 44px;
 }
+.here--intro .here__pin { border-radius: 50%; transform: none; }
 .here__pin { width: 14px; height: 14px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--blk); flex: none; }
 .here__name { flex: 1; }
 .here__chev { width: 10px; height: 10px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); transition: transform .2s; margin-right: 4px; }
@@ -80,6 +81,9 @@ a { color: var(--yel); }
 .rname text { font: 700 12px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--blk); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .overlay.is-far .rname { display: none; }
 .rname--main text { font-size: 14px; font-weight: 800; }
+.mk-tent .tent { fill: #fff; stroke: var(--blk); stroke-width: 2.2; stroke-linejoin: round; }
+.mk-tent .tent-door { fill: none; stroke: var(--blk); stroke-width: 1.6; }
+.mk-sign rect { fill: var(--blk); stroke: var(--yel); stroke-width: 1.5; }
 .mk-amb .amb-body { fill: #fff; stroke: var(--blk); stroke-width: 1.4; }
 .mk-amb .amb-cross { fill: var(--trail); }
 .mk-amb .amb-wheel { fill: var(--blk); }
@@ -214,11 +218,14 @@ a { color: var(--yel); }
 .lg--ptr polygon { fill: var(--yel); stroke: var(--blk); stroke-width: 1.2; stroke-linejoin: round; }
 .lg--trail { height: 4px; border-radius: 2px; background: var(--trail); box-shadow: 0 0 0 1.5px #fff; }
 .lg--amb { width: 36px; height: 20px; }
+.lg--tent svg, .lg--sign svg { width: 24px; height: 24px; margin: 0 6px; }
+.lg--tent, .lg--sign { width: 36px; height: 24px; }
 .lg--amb svg { width: 34px; height: 20px; }
 .lg--panel { width: 14px; height: 14px; margin: 0 11px; transform: rotate(45deg); background: var(--ink); border: 2px solid var(--blk); border-radius: 0; }
 .lg--num { width: 24px; height: 24px; margin: 0 6px; border-radius: 50%; background: var(--blk); border: 2px solid var(--ink); font-weight: 800; font-size: 12px; }
 .lg--vc { width: 24px; height: 24px; margin: 0 6px; border-radius: 50%; background: #fff; color: var(--blk); font-weight: 800; font-size: 12px; }
 .note { font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--bg2); border-left: 4px solid var(--yel); padding: 10px 12px; border-radius: 4px; }
+.safety p { font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
 .about { font-size: 13px; color: var(--mute); line-height: 1.45; margin-top: 18px; }
 .credits a { color: var(--mute); }
 
