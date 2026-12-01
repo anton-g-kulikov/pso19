@@ -136,29 +136,87 @@
     });
   }
 
-  function drawRoutes(svg, routes, key) {
+  // red trails: thin white edge under a red line (as on the print panels)
+  function drawTrails(svg, trails, key) {
     const g = svgEl('g', {}, svg);
-    const order = ['predkov', 'shamanov', 'approach', 'geroev', 'descent'];
-    for (const k of order) {
-      const r = routes[k]; if (!r) continue;
-      const pts = r[key];
-      // split into visible / hidden runs (pano only has visibility flags)
-      const runs = []; let cur = [], vis = null;
-      for (const p of pts) {
+    for (const k of ['riverside', 'predkov', 'shamanov']) {
+      const r = trails[k]; if (!r) continue;
+      const runs = []; let cur = [], vis = null;   // pano points carry a visibility flag
+      for (const p of r[key]) {
         const v = p.length > 2 ? !!p[2] : true;
         if (vis === null || v === vis) cur.push(p); else { cur.push(p); runs.push([vis, cur]); cur = [p]; }
         vis = v;
       }
       if (cur.length) runs.push([vis, cur]);
+      const w = r.thin ? 2.4 : 3.6;
       for (const [v, run] of runs) {
         if (run.length < 2) continue;
         const d = 'M' + run.map((p) => `${p[0]},${p[1]}`).join('L');
-        svgEl('path', { d, class: 'rt-case', 'data-sw': r.main ? 9 : 5, opacity: v ? 0.9 : 0.45 }, g);
-        svgEl('path', { d, class: `rt ${r.main ? 'rt--main' : 'rt--other'} ${v ? '' : 'rt--hidden'}`, 'data-sw': r.main ? 5.5 : 2.5 }, g);
+        svgEl('path', { d, class: 'tr-case', 'data-sw': w + 2.6, opacity: v ? 0.95 : 0.5 }, g);
+        svgEl('path', { d, class: 'tr', 'data-sw': w, opacity: v ? 1 : 0.5 }, g);
       }
     }
     fixStrokes(g);
     return g;
+  }
+
+  // yellow pointer runs: a row of pointer glyphs (shape of the trail signs), no line, each tip facing
+  // the start of its run, i.e. the way back to the visitor centre. Glyphs keep a constant on-screen size
+  // and spacing, so the row is re-laid when the zoom changes noticeably.
+  function measure(pts) {
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const at = (d) => {
+      d = Math.min(Math.max(d, 0), cum[cum.length - 1]);
+      let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
+      const a = pts[i - 1], b = pts[i], f = (d - cum[i - 1]) / Math.max(cum[i] - cum[i - 1], 1e-6);
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a.length < 3 || (a[2] && b[2])];
+    };
+    return { len: cum[cum.length - 1], at };
+  }
+  function pointerShape(cx, cy, ang, L, H) {
+    const t = 0.42 * H, nt = 0.23 * H;
+    const loc = [[L / 2, 0], [L / 2 - t, -H / 2], [-L / 2, -H / 2], [-L / 2 + nt, 0], [-L / 2, H / 2], [L / 2 - t, H / 2]];
+    const c = Math.cos(ang), s = Math.sin(ang);
+    return loc.map(([x, y]) => `${(cx + x * c - y * s).toFixed(1)},${(cy + x * s + y * c).toFixed(1)}`).join(' ');
+  }
+  function pointerLayer(svg, key) {
+    const g = svgEl('g', { class: 'ptrs' }, svg);
+    const runs = ['main', 'edge'].map((r) => measure(D.pointers[r][key]));
+    let laid = 0;
+    return (s) => {
+      if (laid && Math.abs(Math.log2(s / laid)) < 0.2) return;
+      laid = s;
+      const k = 1 / s, gap = 30 * k, L = 18 * k, H = 8.5 * k, h = 3 * k;
+      let out = '';
+      for (const r of runs) {
+        for (let d = gap * 0.5; d < r.len - gap * 0.3; d += gap) {
+          const [x, y, vis] = r.at(d), [x0, y0] = r.at(d - h), [x1, y1] = r.at(d + h);
+          out += `<polygon class="ptr${vis ? '' : ' ptr--hidden'}" points="${pointerShape(x, y, Math.atan2(y0 - y1, x0 - x1), L, H)}"/>`;
+        }
+      }
+      g.innerHTML = out;
+    };
+  }
+
+  function routeLabels(pz, svg, key) {
+    for (const l of D.labels) {
+      const p = l[key];
+      const g = svgEl('g', { class: `rname rname--${l.cls}` }, svg);
+      svgEl('text', { x: p.dx, y: p.dy, 'text-anchor': p.anchor, transform: `rotate(${p.rot} ${p.dx} ${p.dy})` }, g).textContent = l.text;
+      pz.addMarker(g, p.x, p.y);
+    }
+  }
+  // emergency vehicle access at the crossroads: icon sits left of the point, clear of the panel marker
+  function ambulanceMarker(pz, svg, xy) {
+    const g = svgEl('g', { class: 'mk-amb', role: 'img', 'aria-label': 'Место подъезда машин экстренной помощи' }, svg);
+    const i = svgEl('g', { transform: 'translate(-48 6)' }, g);
+    svgEl('path', { d: 'M0,3 q0,-3 3,-3 h17 l6,6 h2 q2,0 2,2 v7 h-30 z', class: 'amb-body' }, i);
+    svgEl('rect', { x: 7, y: 4, width: 2.4, height: 7, class: 'amb-cross' }, i);
+    svgEl('rect', { x: 4.7, y: 6.3, width: 7, height: 2.4, class: 'amb-cross' }, i);
+    svgEl('circle', { cx: 7, cy: 13, r: 2.6, class: 'amb-wheel' }, i);
+    svgEl('circle', { cx: 23, cy: 13, r: 2.6, class: 'amb-wheel' }, i);
+    pz.addMarker(g, xy[0], xy[1]);
   }
 
   function sightMarker(pz, svg, s, xy, onClick) {
@@ -259,7 +317,10 @@
     const svg = $('pano-ov');
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('width', w); svg.setAttribute('height', h);
     pano = new PanZoom($('view-pano'), $('pano-content'), w, h, { maxS: 2.2, cover: true });
-    drawRoutes(svg, D.routes, 'pano');
+    drawTrails(svg, D.trails, 'pano');
+    pano.opts.onChange = pointerLayer(svg, 'pano');
+    routeLabels(pano, svg, 'pano');
+    ambulanceMarker(pano, svg, D.ambulance.pano);
     vcMarker(pano, svg, D.visitor.pano);
     addPanelsAndSights(pano, svg, 'pano');
     // initial view: fill height; centre on "you are here" or on the route
@@ -279,13 +340,18 @@
     const svg = $('map-ov');
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('width', w); svg.setAttribute('height', h);
     map = new PanZoom($('view-map'), $('map-content'), w, h, { maxS: 3, minFactor: 1, pad: 0 });
-    drawRoutes(svg, D.routes, 'map');
+    drawTrails(svg, D.trails, 'map');
+    // route names need room: on the flat map show them only once zoomed in past the whole-route view
+    const layMap = pointerLayer(svg, 'map');
+    map.opts.onChange = (s) => { layMap(s); svg.classList.toggle('is-far', s < 0.22); };
+    routeLabels(map, svg, 'map');
+    ambulanceMarker(map, svg, D.ambulance.map);
     vcMarker(map, svg, D.visitor.map);
     addPanelsAndSights(map, svg, 'map');
     gpsG = svgEl('g', {}, svg);
     // fit the main route
     const xs = [], ys = [];
-    for (const k of ['approach', 'geroev', 'descent']) for (const p of D.routes[k].map) { xs.push(p[0]); ys.push(p[1]); }
+    for (const p of D.pointers.main.map) { xs.push(p[0]); ys.push(p[1]); }
     map.fitBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 50);
     return true;
   }
@@ -313,7 +379,8 @@
       b.addEventListener('click', () => openCard(s.n));
       li.appendChild(b); list.appendChild(li);
     }
-    $('len').textContent = `· лесная дорога ≈${(D.lengths.approach / 1000).toFixed(1)} км, Тропа героев ≈${(D.lengths.geroev / 1000).toFixed(1)} км`;
+    const km = (m) => (m / 1000).toFixed(1).replace('.', ',');
+    $('len').textContent = `Визит-центр → Перекрёсток троп ≈${km(D.lengths.approach)} км → Поляна квадроциклистов ≈${km(D.lengths.geroev)} км`;
     $('sheet-peek').textContent = `Что на маршруте · ${D.sights.length} объектов`;
     $('sheet-grip').addEventListener('click', () => setSheet($('sheet').classList.contains('is-open') || $('sheet').classList.contains('is-card') ? 'closed' : 'open'));
     $('card-close').addEventListener('click', closeCard);
@@ -322,6 +389,8 @@
     $('card-show').addEventListener('click', () => { focusSight(active); if (!isDesktop()) setSheet('card'); });
     $('call-admin').href = 'tel:' + D.phones.admin;
     $('call-admin').querySelector('b').textContent = D.phones.admin_label;
+    $('call-pso').href = 'tel:' + D.phones.pso;
+    $('call-pso').querySelector('b').textContent = D.phones.pso_label;
   }
   function setSheet(state) {
     const sh = $('sheet');
