@@ -1,0 +1,62 @@
+{
+ "1": [
+  {
+   "src": "photos/proskuryakov.jpg",
+   "w": 960,
+   "h": 720,
+   "caption": null,
+   "author": "Call me ya",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%BE%D1%82_%D0%9F%D1%80%D0%BE%D1%81%D0%BA%D1%83%D1%80%D1%8F%D0%BA%D0%BE%D0%B2%D0%B0.jpg"
+  }
+ ],
+ "2": [
+  {
+   "src": "photos/pai-tyt.jpg",
+   "w": 600,
+   "h": 800,
+   "caption": "Священная лиственница с лентами-чалама",
+   "author": "Vonerval Rome",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B0%D0%BF%D0%BE%D0%B2%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA_%D0%BE%D0%BA%D0%BE%D0%BB%D0%BE_%D0%B5%D1%84%D1%80%D0%B5%D0%BC%D0%BA%D0%B8%D0%BD%D0%BE._%D0%94%D0%B5%D1%80%D0%B5%D0%B2%D0%BE_%D1%88%D0%B0%D0%BC%D0%B0%D0%BD.jpg"
+  }
+ ],
+ "3": [
+  {
+   "src": "photos/tokhzas.jpg",
+   "w": 960,
+   "h": 723,
+   "caption": "Рядом — Большая Тохзасская пещера",
+   "author": "Andre Percon",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%BE%D1%85%D0%B7%D0%B0%D1%81%D1%81%D0%BA%D0%B0%D1%8F_%D0%BF%D0%B5%D1%89%D0%B5%D1%80%D0%B0.jpg"
+  }
+ ],
+ "5": [
+  {
+   "src": "photos/massif.jpg",
+   "w": 960,
+   "h": 720,
+   "caption": "«Рты» пещер массива Тогыз-Аз",
+   "author": "Rost.galis",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%82%D0%BA%D1%80%D1%8B%D1%82%D1%8B%D0%B5_%D1%80%D1%82%D1%8B_%D0%BF%D0%B5%D1%89%D0%B5%D1%80.jpg"
+  }
+ ],
+ "6": [
+  {
+   "src": "photos/valley.jpg",
+   "w": 960,
+   "h": 400,
+   "caption": "Вид на долину Белого Июса с гребня",
+   "author": "Артём Полоз",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B5%D0%BA%D0%B0_%D0%91%D0%B5%D0%BB%D1%8B%D0%B9_%D0%98%D1%8E%D1%81.jpg"
+  }
+ ]
+}
