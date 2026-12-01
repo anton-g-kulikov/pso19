@@ -1,4 +1,5 @@
-/* Тогыз-Аз interactive trail map: 3D panorama + north-up map, sights, GPS, SOS. No dependencies. */
+/* Interactive trail map (shared by all trails): 3D panorama + north-up map, sights, GPS, SOS. No dependencies.
+   Per-trail content comes from <assets>/data.json; page config from window.TRAIL (see _layouts/trail-map.html). */
 (() => {
   'use strict';
   const T = window.TRAIL || {};
@@ -139,7 +140,7 @@
   // red trails: thin white edge under a red line (as on the print panels)
   function drawTrails(svg, trails, key) {
     const g = svgEl('g', {}, svg);
-    for (const k of ['riverside', 'predkov', 'shamanov']) {
+    for (const k of Object.keys(trails || {})) {
       const r = trails[k]; if (!r) continue;
       const runs = []; let cur = [], vis = null;   // pano points carry a visibility flag
       for (const p of r[key]) {
@@ -182,7 +183,7 @@
   }
   function pointerLayer(svg, key) {
     const g = svgEl('g', { class: 'ptrs' }, svg);
-    const runs = ['main', 'edge'].map((r) => measure(D.pointers[r][key]));
+    const runs = Object.values(D.pointers || {}).map((r) => measure(r[key]));
     let laid = 0;
     return (s) => {
       if (laid && Math.abs(Math.log2(s / laid)) < 0.2) return;
@@ -200,7 +201,7 @@
   }
 
   function routeLabels(pz, svg, key) {
-    for (const l of D.labels) {
+    for (const l of D.labels || []) {
       const p = l[key];
       const g = svgEl('g', { class: `rname rname--${l.cls}` }, svg);
       svgEl('text', { x: p.dx, y: p.dy, 'text-anchor': p.anchor, transform: `rotate(${p.rot} ${p.dx} ${p.dy})` }, g).textContent = l.text;
@@ -234,6 +235,28 @@
     const l = svgEl('text', { x: 18, y: 18, class: 'mk-label' }, g); l.textContent = 'Визит-центр';
     pz.addMarker(g, xy[0], xy[1]);
   }
+  // trail start without a visitor centre: tent (the rescue team's planned base) with a label
+  function tentMarker(pz, svg, m, key) {
+    const g = svgEl('g', { class: 'mk-tent', role: 'img', 'aria-label': m.label || 'Палатка' }, svg);
+    svgEl('path', { d: 'M-11,8 L0,-11 L11,8 Z', class: 'tent' }, g);
+    svgEl('path', { d: 'M0,-11 L-3,8 M0,-11 L3,8', class: 'tent-door' }, g);
+    if (m.label) svgEl('text', { x: 16, y: 5, class: 'mk-label' }, g).textContent = m.label;
+    pz.addMarker(g, m[key][0], m[key][1]);
+  }
+  // pointer sign positions (client's GPX), flat map only
+  function signMarkers(pz, svg, signs) {
+    for (const p of signs || []) {
+      const g = svgEl('g', { class: 'mk-sign' }, svg);
+      svgEl('rect', { x: -3.5, y: -3.5, width: 7, height: 7, transform: 'rotate(45)' }, g);
+      pz.addMarker(g, p[0], p[1]);
+    }
+  }
+  function extraMarkers(pz, svg, key) {
+    if (D.ambulance) ambulanceMarker(pz, svg, D.ambulance[key]);
+    if (D.visitor) vcMarker(pz, svg, D.visitor[key]);
+    for (const m of D.markers || []) if (m.type === 'tent') tentMarker(pz, svg, m, key);
+  }
+
   function panelMarker(pz, svg, n, xy, isHere) {
     const g = svgEl('g', { class: isHere ? 'mk-here' : 'mk-panel' }, svg);
     if (isHere) {
@@ -250,13 +273,13 @@
   }
 
 
-  // Стенд 1 stands at the trail crossroads (sight 4): its marker doubles as sight 4
-  const CROSS = 4;
+  // a panel can stand at a sight (Тогыз-Аз: Стенд 1 at the crossroads, sight 4): its marker then doubles as that sight
+  const CROSS = T.cross || 0;
   function addPanelsAndSights(pz, svg, key) {
     for (const s of D.sights) if (s.n !== CROSS) marks[key][s.n] = sightMarker(pz, svg, s, s[key], openCard);
-    for (const n of ['1', '2']) {
+    for (const n of Object.keys(D.panels || {})) {
       const g = panelMarker(pz, svg, n, D.panels[n][key], n === here);
-      if (n === '1') {
+      if (n === '1' && CROSS) {
         g.classList.add('mk'); g.setAttribute('role', 'button');
         g.setAttribute('aria-label', `${CROSS}. ${D.sights[CROSS - 1].name}`);
         g.addEventListener('click', () => openCard(CROSS));
@@ -268,18 +291,19 @@
   /* ---------------- app ---------------- */
   let hereSet = null;
   let D, pano, map, view = 'pano', active = null, gpsWatch = null, gpsG = null, gpsFirst = true, lastFix = null;
-  const here = ['1', '2'].includes(qs.get('p')) ? qs.get('p') : null;
+  let here = null;   // ?p=<panel id>: the visitor scanned that panel's QR
   const marks = { pano: [], map: [] };
 
   // photos are optional: a missing photos.json must not stop the map
   let PHOTOS = {};
-  const photosReady = fetch(A + 'photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const photosReady = T.photos ? fetch(A + 'photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({});
   Promise.all([fetch(A + 'data.json').then((r) => r.json()), photosReady])
     .then(([data, photos]) => { PHOTOS = photos || {}; init(data); })
     .catch(() => toast('Не удалось загрузить данные карты. Проверьте связь.', 8000));
 
   function init(data) {
     D = data;
+    if (D.panels && D.panels[qs.get('p')]) here = qs.get('p');
     buildSheet();
     buildHere();
     buildPano();
@@ -320,12 +344,11 @@
     drawTrails(svg, D.trails, 'pano');
     pano.opts.onChange = pointerLayer(svg, 'pano');
     routeLabels(pano, svg, 'pano');
-    ambulanceMarker(pano, svg, D.ambulance.pano);
-    vcMarker(pano, svg, D.visitor.pano);
+    extraMarkers(pano, svg, 'pano');
     addPanelsAndSights(pano, svg, 'pano');
     // initial view: fill height; centre on "you are here" or on the route
     pano.s = Math.max(pano.vw / w, pano.vh / h);
-    const focus = here ? D.panels[here].pano : [w * 0.5, h * 0.45];
+    const focus = here ? D.panels[here].pano : D.pano.focus || [w * 0.5, h * 0.45];
     pano.centerOn(focus[0], focus[1], null, false);
   }
 
@@ -341,17 +364,17 @@
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('width', w); svg.setAttribute('height', h);
     map = new PanZoom($('view-map'), $('map-content'), w, h, { maxS: 3, minFactor: 1, pad: 0 });
     drawTrails(svg, D.trails, 'map');
+    signMarkers(map, svg, D.signs);   // under the pointer glyphs
     // route names need room: on the flat map show them only once zoomed in past the whole-route view
     const layMap = pointerLayer(svg, 'map');
     map.opts.onChange = (s) => { layMap(s); svg.classList.toggle('is-far', s < 0.22); };
     routeLabels(map, svg, 'map');
-    ambulanceMarker(map, svg, D.ambulance.map);
-    vcMarker(map, svg, D.visitor.map);
+    extraMarkers(map, svg, 'map');
     addPanelsAndSights(map, svg, 'map');
     gpsG = svgEl('g', {}, svg);
-    // fit the main route
+    // fit the marked route
     const xs = [], ys = [];
-    for (const p of D.pointers.main.map) { xs.push(p[0]); ys.push(p[1]); }
+    for (const r of Object.values(D.pointers)) for (const p of r.map) { xs.push(p[0]); ys.push(p[1]); }
     map.fitBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 50);
     return true;
   }
@@ -380,17 +403,21 @@
       li.appendChild(b); list.appendChild(li);
     }
     const km = (m) => (m / 1000).toFixed(1).replace('.', ',');
-    $('len').textContent = `Визит-центр → Перекрёсток троп ≈${km(D.lengths.approach)} км → Поляна квадроциклистов ≈${km(D.lengths.geroev)} км`;
-    $('sheet-peek').textContent = `Что на маршруте · ${D.sights.length} объектов`;
+    if ($('len')) $('len').textContent = D.stats || (D.lengths ? `Визит-центр → Перекрёсток троп ≈${km(D.lengths.approach)} км → Поляна квадроциклистов ≈${km(D.lengths.geroev)} км` : '');
+    const n = D.sights.length, n10 = n % 10, n100 = n % 100;
+    const word = n10 === 1 && n100 !== 11 ? 'объект' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'объекта' : 'объектов';
+    $('sheet-peek').textContent = `Что на маршруте · ${n} ${word}`;
     $('sheet-grip').addEventListener('click', () => setSheet($('sheet').classList.contains('is-open') || $('sheet').classList.contains('is-card') ? 'closed' : 'open'));
     $('card-close').addEventListener('click', closeCard);
     $('card-prev').addEventListener('click', () => openCard(active > 1 ? active - 1 : D.sights.length));
     $('card-next').addEventListener('click', () => openCard(active < D.sights.length ? active + 1 : 1));
     $('card-show').addEventListener('click', () => { focusSight(active); if (!isDesktop()) setSheet('card'); });
-    $('call-admin').href = 'tel:' + D.phones.admin;
-    $('call-admin').querySelector('b').textContent = D.phones.admin_label;
-    $('call-pso').href = 'tel:' + D.phones.pso;
-    $('call-pso').querySelector('b').textContent = D.phones.pso_label;
+    // phone numbers kept in data.json override the page's fallback links (Тогыз-Аз)
+    for (const [id, num, label] of [['call-admin', 'admin', 'admin_label'], ['call-pso', 'pso', 'pso_label']]) {
+      if (!$(id) || !D.phones || !D.phones[num]) continue;
+      $(id).href = 'tel:' + D.phones[num];
+      $(id).querySelector('b').textContent = D.phones[label];
+    }
   }
   function setSheet(state) {
     const sh = $('sheet');
@@ -465,13 +492,17 @@
     pz.apply(true);
   }
 
+  // yellow banner: the panel's message when opened from its QR (?p=), or the trail's intro message
   function buildHere() {
-    if (!here) return;
-    const p = D.panels[here];
+    const p = here ? D.panels[here] : null;
+    const title = p ? `Вы у ${p.name.replace('Стенд', 'стенда')}` : D.intro && D.intro.title;
+    const msg = p ? p.msg : D.intro && D.intro.body;
+    if (!title || !msg) return;
     $('here').hidden = false;
-    $('here').querySelector('.here__name').textContent = `Вы у ${p.name.replace('Стенд', 'стенда')}`;
+    $('here').classList.toggle('here--intro', !p);
+    $('here').querySelector('.here__name').textContent = title;
     const body = $('here-body');
-    for (const t of p.msg) { const e = document.createElement('p'); e.textContent = t; body.appendChild(e); }
+    for (const t of msg) { const e = document.createElement('p'); e.textContent = t; body.appendChild(e); }
     const head = $('here').querySelector('.here__head');
     const set = (open) => { head.setAttribute('aria-expanded', String(open)); body.hidden = !open; requestAnimationFrame(() => [pano, map].forEach((z) => z && z.apply(false))); };
     head.addEventListener('click', () => set(body.hidden));
