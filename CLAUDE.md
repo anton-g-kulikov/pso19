@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+This repo's tracker, specs, glossary, and decision records are listed in `.metacoding/project.md`.
+
 ## Project Overview
 
 This is a Jekyll-based static website for the Public Search and Rescue Team of the Republic of Khakassia (ОБЩЕСТВЕННЫЙ ПОИСКОВО-СПАСАТЕЛЬНЫЙ ОТРЯД РЕСПУБЛИКИ ХАКАСИЯ). The site is built with Jekyll and styled using Tailwind CSS with custom typography settings.
