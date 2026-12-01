@@ -32,7 +32,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(VERSION).then(async (ch) => {
       const fresh = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' });
       const hit = await ch.match(req);
-      if (!hit) return fresh;   // nothing saved: pass the reply through as it is
+      // nothing saved yet: save a good reply for next time, pass any reply through as it is
+      if (!hit) return fresh.then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
       // an error reply (404/503…) counts as a failure, so the saved copy is used instead
       const net = fresh.then((r) => { if (!r.ok) throw new Error(r.status); ch.put(req, r.clone()); return r; });
       net.catch(() => {});
