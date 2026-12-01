@@ -4,6 +4,9 @@
   'use strict';
   const T = window.TRAIL || {};
   const A = T.assets || './';
+  // data files are fetched with the site build in the URL: an offline cache left by an older version of the page
+  // can then never hand this code data in an older format (it happened after the route update of 1 Dec)
+  const V = T.build ? '?v=' + T.build : '';
   const NS = 'http://www.w3.org/2000/svg';
   const $ = (id) => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
@@ -78,7 +81,8 @@
       this.s = s1; this.apply(animate);
     }
     centerOn(x, y, s, animate = true) {
-      if (s) this.s = Math.min(this.maxS, Math.max(this.minS, s));
+      // fit the zoom to the current view first, so clamp() doesn't rescale after the centre is set
+      this.s = Math.min(this.maxS, Math.max(this.minS, s || this.s));
       this.tx = this.vw / 2 - x * this.s;
       this.ty = this.vh / 2 - y * this.s;
       this.apply(animate);
@@ -134,10 +138,12 @@
       const w = e.getAttribute('data-sw') || e.getAttribute('stroke-width') || 1;
       e.removeAttribute('vector-effect');
       e.style.strokeWidth = `calc(var(--k, 1) * ${w}px)`;
+      const dash = e.getAttribute('data-dash');   // "7 4": on-screen px
+      if (dash) e.style.strokeDasharray = dash.split(' ').map((v) => `calc(var(--k, 1) * ${v}px)`).join(' ');
     });
   }
 
-  // red trails: thin white edge under a red line (as on the print panels)
+  // red trails: thin white edge under a red line (as on the print panels); style 'road': plain thin dashed line
   function drawTrails(svg, trails, key) {
     const g = svgEl('g', {}, svg);
     for (const k of Object.keys(trails || {})) {
@@ -153,6 +159,7 @@
       for (const [v, run] of runs) {
         if (run.length < 2) continue;
         const d = 'M' + run.map((p) => `${p[0]},${p[1]}`).join('L');
+        if (r.style === 'road') { svgEl('path', { d, class: 'rd', 'data-sw': 1.8, 'data-dash': '7 4', opacity: v ? 0.85 : 0.45 }, g); continue; }
         svgEl('path', { d, class: 'tr-case', 'data-sw': w + 2.6, opacity: v ? 0.95 : 0.5 }, g);
         svgEl('path', { d, class: 'tr', 'data-sw': w, opacity: v ? 1 : 0.5 }, g);
       }
@@ -211,7 +218,7 @@
   // emergency vehicle access at the crossroads: icon sits left of the point, clear of the panel marker
   function ambulanceMarker(pz, svg, xy) {
     const g = svgEl('g', { class: 'mk-amb', role: 'img', 'aria-label': 'Место подъезда машин экстренной помощи' }, svg);
-    const i = svgEl('g', { transform: 'translate(-48 6)' }, g);
+    const i = svgEl('g', { transform: 'translate(-50 -34)' }, g);   // above-left: clear of the panel and sight 2
     svgEl('path', { d: 'M0,3 q0,-3 3,-3 h17 l6,6 h2 q2,0 2,2 v7 h-30 z', class: 'amb-body' }, i);
     svgEl('rect', { x: 7, y: 4, width: 2.4, height: 7, class: 'amb-cross' }, i);
     svgEl('rect', { x: 4.7, y: 6.3, width: 7, height: 2.4, class: 'amb-cross' }, i);
@@ -238,9 +245,10 @@
   // trail start without a visitor centre: tent (the rescue team's planned base) with a label
   function tentMarker(pz, svg, m, key) {
     const g = svgEl('g', { class: 'mk-tent', role: 'img', 'aria-label': m.label || 'Палатка' }, svg);
-    svgEl('path', { d: 'M-11,8 L0,-11 L11,8 Z', class: 'tent' }, g);
-    svgEl('path', { d: 'M0,-11 L-3,8 M0,-11 L3,8', class: 'tent-door' }, g);
-    if (m.label) svgEl('text', { x: 16, y: 5, class: 'mk-label' }, g).textContent = m.label;
+    const i = svgEl('g', { transform: `translate(${m.dx || 0} ${m.dy || 0})` }, g);   // screen-px offset from the point
+    svgEl('path', { d: 'M-11,8 L0,-11 L11,8 Z', class: 'tent' }, i);
+    svgEl('path', { d: 'M0,-11 L-3,8 M0,-11 L3,8', class: 'tent-door' }, i);
+    if (m.label) svgEl('text', { x: 16, y: 5, class: 'mk-label' }, i).textContent = m.label;
     pz.addMarker(g, m[key][0], m[key][1]);
   }
   // pointer sign positions (client's GPX), flat map only
@@ -251,10 +259,19 @@
       pz.addMarker(g, p[0], p[1]);
     }
   }
+  function dotMarker(pz, svg, m, key) {
+    const g = svgEl('g', { class: 'mk-dot' }, svg);
+    svgEl('circle', { r: 5 }, g);
+    if (m.label) svgEl('text', { x: -10, y: 22, 'text-anchor': 'end', class: 'mk-label' }, g).textContent = m.label;
+    pz.addMarker(g, m[key][0], m[key][1]);
+  }
   function extraMarkers(pz, svg, key) {
     if (D.ambulance) ambulanceMarker(pz, svg, D.ambulance[key]);
     if (D.visitor) vcMarker(pz, svg, D.visitor[key]);
-    for (const m of D.markers || []) if (m.type === 'tent') tentMarker(pz, svg, m, key);
+    for (const m of D.markers || []) {
+      if (m.type === 'tent') tentMarker(pz, svg, m, key);
+      else if (m.type === 'dot') dotMarker(pz, svg, m, key);
+    }
   }
 
   function panelMarker(pz, svg, n, xy, isHere) {
@@ -273,17 +290,20 @@
   }
 
 
-  // a panel can stand at a sight (Тогыз-Аз: Стенд 1 at the crossroads, sight 4): its marker then doubles as that sight
-  const CROSS = T.cross || 0;
+  // a panel can stand at a sight (Тогыз-Аз: Стенд 1 at the crossroads = sight 4, Стенд 2 at «950 м» = sight 6):
+  // its marker then doubles as that sight. Page setting cross: {panel id: sight number} (a bare number means panel 1)
+  const CROSS = typeof T.cross === 'number' ? (T.cross ? { 1: T.cross } : {}) : T.cross || {};
+  const crossSights = new Set(Object.values(CROSS).map(Number));
   function addPanelsAndSights(pz, svg, key) {
-    for (const s of D.sights) if (s.n !== CROSS) marks[key][s.n] = sightMarker(pz, svg, s, s[key], openCard);
+    for (const s of D.sights) if (!crossSights.has(s.n)) marks[key][s.n] = sightMarker(pz, svg, s, s[key], openCard);
     for (const n of Object.keys(D.panels || {})) {
       const g = panelMarker(pz, svg, n, D.panels[n][key], n === here);
-      if (n === '1' && CROSS) {
+      const sn = Number(CROSS[n]);
+      if (sn && D.sights[sn - 1]) {
         g.classList.add('mk'); g.setAttribute('role', 'button');
-        g.setAttribute('aria-label', `${CROSS}. ${D.sights[CROSS - 1].name}`);
-        g.addEventListener('click', () => openCard(CROSS));
-        marks[key][CROSS] = g;
+        g.setAttribute('aria-label', `${sn}. ${D.sights[sn - 1].name}`);
+        g.addEventListener('click', () => openCard(sn));
+        marks[key][sn] = g;
       }
     }
   }
@@ -296,13 +316,13 @@
 
   // photos are optional: a missing photos.json must not stop the map
   let PHOTOS = {};
-  const photosReady = T.photos ? fetch(A + 'photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({});
+  const photosReady = T.photos ? fetch(A + 'photos.json' + V).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({});
   // the map starts from data.json alone; photos fill in when (and if) their list arrives
   photosReady.then((photos) => {
     PHOTOS = photos || {};
     if (D && active && PHOTOS[active]) { renderPhotos(active); sizeCard(); }
   });
-  fetch(A + 'data.json').then((r) => r.json())
+  fetch(A + 'data.json' + V).then((r) => r.json())
     .then(init)
     .catch(() => toast('Не удалось загрузить данные карты. Проверьте связь.', 8000));
 
@@ -314,7 +334,7 @@
     buildHere();
     buildPano();
     // map is built lazily on first open, but prefetch the base map
-    fetch(A + 'map.svg').then((r) => r.text()).then((t) => { D._mapSvg = t; });
+    fetch(A + 'map.svg' + V).then((r) => r.text()).then((t) => { D._mapSvg = t; });
     document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));
     $('btn-in').addEventListener('click', () => cur().zoomAt(1.6, cur().vw / 2, cur().vh / 2, true));
     $('btn-out').addEventListener('click', () => cur().zoomAt(1 / 1.6, cur().vw / 2, cur().vh / 2, true));
@@ -513,7 +533,16 @@
     const body = $('here-body');
     for (const t of msg) { const e = document.createElement('p'); e.textContent = t; body.appendChild(e); }
     const head = $('here').querySelector('.here__head');
-    const set = (open) => { head.setAttribute('aria-expanded', String(open)); body.hidden = !open; requestAnimationFrame(() => [pano, map].forEach((z) => z && z.apply(false))); };
+    // folding the banner changes the view's height (and the cover zoom): keep the same spot in the middle
+    const centre = (z) => (z && z.vw ? [(z.vw / 2 - z.tx) / z.s, (z.vh / 2 - z.ty) / z.s] : null);
+    const set = (open) => {
+      const keep = [pano, map].map(centre);
+      head.setAttribute('aria-expanded', String(open)); body.hidden = !open;
+      requestAnimationFrame(() => [pano, map].forEach((z, i) => {
+        if (!z) return;
+        if (keep[i] && z.vw) z.centerOn(keep[i][0], keep[i][1], null, false); else z.apply(false);
+      }));
+    };
     head.addEventListener('click', () => set(body.hidden));
     set(true);
     hereSet = set;
