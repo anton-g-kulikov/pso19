@@ -1,5 +1,5 @@
 /* Offline cache for /trails/abaza/ — bump VERSION when assets change */
-const VERSION = 'abaza-v1';
+const VERSION = 'abaza-v2';
 const SCOPE = self.registration.scope;                      // …/trails/abaza/
 const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
 const ASSETS = COMMON + 'abaza/';
@@ -27,10 +27,13 @@ self.addEventListener('fetch', (e) => {
   const ours = url.href.startsWith(ASSETS) || url.href === COMMON + 'trail-map.css' || url.href === COMMON + 'trail-map.js';
   if (ours && /\.(css|js|json|svg)$/.test(url.pathname)) {
     e.respondWith(caches.open(VERSION).then(async (ch) => {
-      const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
-        .then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
+      const fresh = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' });
       const hit = await ch.match(req);
-      if (!hit) return net;
+      // nothing saved yet: save a good reply for next time, pass any reply through as it is
+      if (!hit) return fresh.then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
+      // an error reply (404/503…) counts as a failure, so the saved copy is used instead
+      const net = fresh.then((r) => { if (!r.ok) throw new Error(r.status); ch.put(req, r.clone()); return r; });
+      net.catch(() => {});
       return Promise.race([net, new Promise((res) => setTimeout(() => res(hit), 4000))]).catch(() => hit);
     }));
     return;

@@ -1,13 +1,16 @@
 /* Offline cache for /trails/togyz-az/ — bump VERSION when assets change */
-const VERSION = 'togyz-az-v8';
+const VERSION = 'togyz-az-v9';
 const SCOPE = self.registration.scope;                      // …/trails/togyz-az/
 const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
 const ASSETS = COMMON + 'togyz-az/';
 const PRECACHE = [SCOPE, COMMON + 'trail-map.css', COMMON + 'trail-map.js',
-  ...['data.json', 'photos.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
+  ...['data.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
+const OPTIONAL = [ASSETS + 'photos.json'];   // cached if present; never blocks the install
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then((c) => c.addAll(PRECACHE).then(() => Promise.all(OPTIONAL.map((u) => c.add(u).catch(() => {})))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('togyz-az-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -27,10 +30,13 @@ self.addEventListener('fetch', (e) => {
   const ours = url.href.startsWith(ASSETS) || url.href === COMMON + 'trail-map.css' || url.href === COMMON + 'trail-map.js';
   if (ours && /\.(css|js|json|svg)$/.test(url.pathname)) {
     e.respondWith(caches.open(VERSION).then(async (ch) => {
-      const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
-        .then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
+      const fresh = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' });
       const hit = await ch.match(req);
-      if (!hit) return net;
+      // nothing saved yet: save a good reply for next time, pass any reply through as it is
+      if (!hit) return fresh.then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
+      // an error reply (404/503…) counts as a failure, so the saved copy is used instead
+      const net = fresh.then((r) => { if (!r.ok) throw new Error(r.status); ch.put(req, r.clone()); return r; });
+      net.catch(() => {});
       return Promise.race([net, new Promise((res) => setTimeout(() => res(hit), 4000))]).catch(() => hit);
     }));
     return;
