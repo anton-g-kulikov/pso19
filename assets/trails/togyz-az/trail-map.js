@@ -213,7 +213,12 @@
   const here = ['1', '2'].includes(qs.get('p')) ? qs.get('p') : null;
   const marks = { pano: [], map: [] };
 
-  fetch(A + 'data.json').then((r) => r.json()).then(init).catch(() => toast('Не удалось загрузить данные карты. Проверьте связь.', 8000));
+  // photos are optional: a missing photos.json must not stop the map
+  let PHOTOS = {};
+  const photosReady = fetch(A + 'photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  Promise.all([fetch(A + 'data.json').then((r) => r.json()), photosReady])
+    .then(([data, photos]) => { PHOTOS = photos || {}; init(data); })
+    .catch(() => toast('Не удалось загрузить данные карты. Проверьте связь.', 8000));
 
   function init(data) {
     D = data;
@@ -226,6 +231,13 @@
     $('btn-in').addEventListener('click', () => cur().zoomAt(1.6, cur().vw / 2, cur().vh / 2, true));
     $('btn-out').addEventListener('click', () => cur().zoomAt(1 / 1.6, cur().vw / 2, cur().vh / 2, true));
     $('btn-gps').addEventListener('click', toggleGps);
+    // legend panel behind the (i) button next to the map-type switch
+    const lg = $('legend'), lb = $('btn-legend');
+    const setLegend = (open) => { lg.hidden = !open; lb.setAttribute('aria-expanded', String(open)); if (open) $('legend-close').focus(); };
+    lb.addEventListener('click', () => setLegend(lg.hidden));
+    $('legend-close').addEventListener('click', () => { setLegend(false); lb.focus(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lg.hidden) { setLegend(false); lb.focus(); } });
+    $('stage').addEventListener('pointerdown', (e) => { if (!lg.hidden && !lg.contains(e.target) && !lb.contains(e.target)) setLegend(false); });
     document.querySelector('[data-open="sos"]').addEventListener('click', openSos);
     window.addEventListener('resize', () => { [pano, map].forEach((p) => p && p.apply(false)); sizeCard(); });
     const s = parseInt(qs.get('s'), 10);
@@ -331,10 +343,33 @@
     $('card-text').textContent = s.text;
     $('card-warn').hidden = !s.warn; $('card-warn').textContent = s.warn ? '⚠ ' + s.warn : '';
     $('card-approx').hidden = !s.approx;
+    renderPhotos(n);
     $('card').hidden = false; $('list-wrap').hidden = true;
     $('sheet-body').scrollTop = 0;
     highlight(n);
     if (isDesktop()) focusSight(n); else { if (hereSet) hereSet(false); setSheet('card'); requestAnimationFrame(() => focusSight(n)); }
+  }
+  // photos with author / licence credit (CC BY-SA requires name, licence and a link)
+  function renderPhotos(n) {
+    const box = $('card-photos');
+    box.innerHTML = '';
+    for (const p of PHOTOS[n] || []) {
+      const fig = document.createElement('figure'); fig.className = 'photo';
+      const img = document.createElement('img');
+      img.src = A + p.src; img.width = p.w; img.height = p.h; img.decoding = 'async'; // fetched only when the card opens, so no lazy-loading
+      img.alt = p.caption || D.sights[n - 1].name;
+      // the card grows when the photo arrives: resize the sheet and keep the marker above it
+      img.addEventListener('load', () => { sizeCard(); if (active === n && !isDesktop()) focusSight(n); });
+      const cap = document.createElement('figcaption');
+      if (p.caption) { const c = document.createElement('span'); c.className = 'photo__cap'; c.textContent = p.caption; cap.appendChild(c); }
+      const cr = document.createElement('span'); cr.className = 'photo__credit';
+      const lic = document.createElement('a'); lic.href = p.license_url; lic.textContent = p.license; lic.rel = 'license noopener'; lic.target = '_blank';
+      const src = document.createElement('a'); src.href = p.source; src.textContent = 'Wikimedia Commons'; src.rel = 'noopener'; src.target = '_blank';
+      cr.append(`Фото: ${p.author}, `, lic, ' · ', src);
+      cap.appendChild(cr);
+      fig.append(img, cap); box.appendChild(fig);
+    }
+    box.hidden = !box.children.length;
   }
   function closeCard() {
     active = null; highlight(null);

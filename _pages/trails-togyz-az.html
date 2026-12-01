@@ -25,10 +25,28 @@ assets: /assets/trails/togyz-az/
   </div>
 
   <main class="stage" id="stage">
-    <div class="tabs" role="tablist" aria-label="Вид карты">
-      <button role="tab" id="tab-pano" aria-selected="true" aria-controls="view-pano" data-view="pano">3D-вид</button>
-      <button role="tab" id="tab-map" aria-selected="false" aria-controls="view-map" data-view="map">Карта</button>
+    <div class="switcher">
+      <div class="tabs" role="tablist" aria-label="Вид карты">
+        <button role="tab" id="tab-pano" aria-selected="true" aria-controls="view-pano" data-view="pano">3D-вид</button>
+        <button role="tab" id="tab-map" aria-selected="false" aria-controls="view-map" data-view="map">Карта</button>
+      </div>
+      <button type="button" class="info-btn" id="btn-legend" aria-label="Обозначения" aria-expanded="false" aria-controls="legend">i</button>
     </div>
+
+    <section class="legend" id="legend" role="dialog" aria-labelledby="legend-title" hidden>
+      <div class="legend__top">
+        <h2 class="h2" id="legend-title">Обозначения</h2>
+        <button type="button" class="legend__close" id="legend-close" aria-label="Закрыть обозначения">×</button>
+      </div>
+      <ul>
+        <li><span class="lg lg--main"></span><span>Маршрут по жёлтым указателям <small id="len"></small></span></li>
+        <li><span class="lg lg--other"></span>Другие тропы</li>
+        <li><span class="lg lg--num">1</span>Объект — нажмите, чтобы прочитать описание</li>
+        <li><span class="lg lg--panel"></span>Информационный стенд</li>
+        <li><span class="lg lg--vc">В</span>Визит-центр «Тропа предков»</li>
+      </ul>
+      <p class="note">Линии маршрутов нанесены приблизительно. На местности ориентируйтесь по жёлтым указателям с номерами. Заблудились — идите по указателям. Не можете идти — звоните 112 и назовите номер ближайшего указателя.</p>
+    </section>
 
     <section class="view" id="view-pano" role="tabpanel" aria-labelledby="tab-pano">
       <div class="content" id="pano-content">
@@ -67,6 +85,7 @@ assets: /assets/trails/togyz-az/
           <h2 id="card-title"></h2>
           <button type="button" class="card__close" id="card-close" aria-label="Закрыть">×</button>
         </div>
+        <div class="card__photos" id="card-photos"></div>
         <p class="card__warn" id="card-warn" hidden></p>
         <p id="card-text"></p>
         <p class="card__approx" id="card-approx" hidden>Место на схеме указано приблизительно.</p>
@@ -80,17 +99,6 @@ assets: /assets/trails/togyz-az/
       <section id="list-wrap">
         <h2 class="h2">Что на маршруте</h2>
         <ol class="list" id="list"></ol>
-      </section>
-
-      <section class="legend">
-        <h2 class="h2">Обозначения</h2>
-        <ul>
-          <li><span class="lg lg--main"></span>Маршрут по жёлтым указателям <small id="len"></small></li>
-          <li><span class="lg lg--other"></span>Другие тропы</li>
-          <li><span class="lg lg--panel"></span>Информационный стенд</li>
-          <li><span class="lg lg--vc">В</span>Визит-центр «Тропа предков»</li>
-        </ul>
-        <p class="note">Линии маршрутов нанесены приблизительно. На местности ориентируйтесь по жёлтым указателям с номерами. Заблудились — идите по указателям. Не можете идти — звоните 112 и назовите номер ближайшего указателя.</p>
       </section>
 
       <section class="about">
