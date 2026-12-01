@@ -297,13 +297,19 @@
   // photos are optional: a missing photos.json must not stop the map
   let PHOTOS = {};
   const photosReady = T.photos ? fetch(A + 'photos.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({});
-  Promise.all([fetch(A + 'data.json').then((r) => r.json()), photosReady])
-    .then(([data, photos]) => { PHOTOS = photos || {}; init(data); })
+  // the map starts from data.json alone; photos fill in when (and if) their list arrives
+  photosReady.then((photos) => {
+    PHOTOS = photos || {};
+    if (D && active && PHOTOS[active]) { renderPhotos(active); sizeCard(); }
+  });
+  fetch(A + 'data.json').then((r) => r.json())
+    .then(init)
     .catch(() => toast('Не удалось загрузить данные карты. Проверьте связь.', 8000));
 
   function init(data) {
     D = data;
-    if (D.panels && D.panels[qs.get('p')]) here = qs.get('p');
+    const p = qs.get('p');   // own keys only: ?p=__proto__ and the like are ignored
+    if (D.panels && p && Object.prototype.hasOwnProperty.call(D.panels, p)) here = p;
     buildSheet();
     buildHere();
     buildPano();
@@ -455,7 +461,10 @@
       img.src = A + p.src; img.width = p.w; img.height = p.h; img.decoding = 'async'; // fetched only when the card opens, so no lazy-loading
       img.alt = p.caption || D.sights[n - 1].name;
       // the card grows when the photo arrives: resize the sheet and keep the marker above it
-      img.addEventListener('load', () => { sizeCard(); if (active === n && !isDesktop()) focusSight(n); });
+      img.addEventListener('load', () => {
+        sizeCard();
+        if (active === n && !isDesktop() && $('sheet').classList.contains('is-card')) focusSight(n);
+      });
       const cap = document.createElement('figcaption');
       if (p.caption) { const c = document.createElement('span'); c.className = 'photo__cap'; c.textContent = p.caption; cap.appendChild(c); }
       const cr = document.createElement('span'); cr.className = 'photo__credit';
