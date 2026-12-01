@@ -21,7 +21,7 @@
         assets: "{{ page.assets | relative_url }}",
         sw: "{{ page.url | append: 'sw.js' | relative_url }}",
         scope: "{{ page.url | relative_url }}",
-        cross: {{ page.cross | default: 0 }},
+        cross: {{ page.cross | jsonify }},
         photos: {{ page.photos | default: false }},
         build: "{{ site.time | date: '%s' }}"   // data URLs carry the build, so no old cache can pair new code with old data
       };

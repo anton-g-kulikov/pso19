@@ -44,7 +44,7 @@ a { color: var(--yel); }
 .bar__home img { display: block; width: 100%; height: 100%; }
 .bar__title { flex: 1; min-width: 0; }
 .bar__title h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; line-height: 1.1; }
-.bar__title p { margin: 2px 0 0; font-size: 13px; color: var(--yel); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar__title p { margin: 2px 0 0; font-size: 13px; line-height: 1.3; color: var(--yel); font-weight: 500; }   /* wraps on narrow phones rather than cutting a trail name */
 .sos {
   flex: none; min-width: 56px; height: 44px; border: 0; border-radius: 8px;
   background: var(--red); color: #fff; font-weight: 800; font-size: 16px; letter-spacing: .06em;
@@ -74,6 +74,9 @@ a { color: var(--yel); }
 .overlay { position: absolute; left: 0; top: 0; overflow: visible; }
 .overlay .tr-case { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .overlay .tr { fill: none; stroke: var(--trail); stroke-linecap: round; stroke-linejoin: round; }
+.overlay .rd { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.mk-dot circle { fill: var(--yel); stroke: var(--blk); stroke-width: 2; }
+.rname--road text { font-style: italic; font-weight: 600; font-size: 11px; }
 /* yellow pointer glyphs (stroke stays ~1.2 px on screen) */
 .overlay .ptr { fill: var(--yel); stroke: var(--blk); stroke-width: calc(var(--k, 1) * 1.2px); stroke-linejoin: round; }
 .overlay .ptr--hidden { opacity: .55; }
@@ -215,6 +218,7 @@ a { color: var(--yel); }
 .lg--ptr { width: 36px; height: 14px; }
 .lg--ptr svg { width: 36px; height: 14px; overflow: visible; }
 .lg--ptr polygon { fill: var(--yel); stroke: var(--blk); stroke-width: 1.2; stroke-linejoin: round; }
+.lg--road { height: 0; border-top: 2px dashed var(--ink); border-radius: 0; opacity: .85; }
 .lg--trail { height: 4px; border-radius: 2px; background: var(--trail); box-shadow: 0 0 0 1.5px #fff; }
 .lg--amb { width: 36px; height: 20px; }
 .lg--tent svg, .lg--sign svg { width: 24px; height: 24px; margin: 0 6px; }

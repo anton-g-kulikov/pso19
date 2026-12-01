@@ -1,18 +1,18 @@
 ---
 layout: trail-map
-title: "Тогыз-Аз: Тропа предков и Тропа героев"
-description: "Интерактивная карта маршрутов у с. Ефремкино: Тропа предков, Тропа героев, объекты на маршруте, жёлтые указатели и экстренная помощь."
+title: "Тогыз-Аз: Тропа предков, Тропа шаманов, Тропа героев"
+description: "Интерактивная карта маршрутов у с. Ефремкино: Тропа предков, Тропа шаманов, Тропа героев, объекты на маршруте, жёлтые указатели и экстренная помощь."
 permalink: /trails/togyz-az/
 assets: /assets/trails/togyz-az/
 photos: true
-cross: 4   # Стенд 1 stands at the crossroads: its marker doubles as sight 4
+cross: {"1": 4, "2": 6}   # panels standing at sights: Стенд 1 = sight 4 (crossroads), Стенд 2 = sight 6 («950 м»)
 ---
 <div class="app" id="app">
   <header class="bar">
     <a class="bar__home" href="{{ '/' | relative_url }}"><img src="{{ '/assets/images/logo/opso-logo.svg' | relative_url }}" width="48" height="48" alt="ПСО РХ — на главную" /></a>
     <div class="bar__title">
       <h1>Тогыз-Аз</h1>
-      <p>Тропа предков · Тропа героев</p>
+      <p>Тропа предков · Тропа шаманов · Тропа героев</p>
     </div>
     <button class="sos" type="button" data-open="sos" aria-haspopup="dialog">SOS</button>
   </header>
@@ -42,13 +42,14 @@ cross: 4   # Стенд 1 stands at the crossroads: its marker doubles as sight 
       </div>
       <ul>
         <li><span class="lg lg--ptr"><svg viewBox="0 0 36 14" aria-hidden="true"><polygon points="1,7 4.6,2.75 16,2.75 14,7 16,11.25 4.6,11.25"/><polygon points="19,7 22.6,2.75 34,2.75 32,7 34,11.25 22.6,11.25"/></svg></span><span>Маршрут по жёлтым указателям к Визит-центру <small id="len"></small></span></li>
-        <li><span class="lg lg--trail"></span>Тропы: предков, шаманов, вдоль реки</li>
+        <li><span class="lg lg--trail"></span>Тропы: предков, шаманов</li>
+        <li><span class="lg lg--road"></span>Лесная дорога (без указателей)</li>
         <li><span class="lg lg--num">1</span>Объект — нажмите, чтобы прочитать описание</li>
         <li><span class="lg lg--panel"></span>Информационный стенд</li>
         <li><span class="lg lg--vc">В</span>Визит-центр «Тропа предков»</li>
-        <li><span class="lg lg--amb"><svg viewBox="-1 -1 32 18" aria-hidden="true"><path d="M0,3 q0,-3 3,-3 h17 l6,6 h2 q2,0 2,2 v7 h-30 z" fill="#fff" stroke="#141414" stroke-width="1.4"/><rect x="7" y="4" width="2.4" height="7" fill="#e8352e"/><rect x="4.7" y="6.3" width="7" height="2.4" fill="#e8352e"/><circle cx="7" cy="13" r="2.6" fill="#141414"/><circle cx="23" cy="13" r="2.6" fill="#141414"/></svg></span>Место подъезда машин экстренной помощи</li>
+        <li><span class="lg lg--tent"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-11,8 L0,-11 L11,8 Z" fill="#fff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><path d="M0,-11 L-3,8 M0,-11 L3,8" fill="none" stroke="#141414" stroke-width="1.6"/></svg></span>Палатка для обогрева: печь, рация</li>
       </ul>
-      <p class="note">Линии маршрутов нанесены приблизительно. На местности ориентируйтесь по жёлтым указателям с номерами. Заблудились — идите по указателям. Не можете идти — звоните 112 и назовите номер ближайшего указателя.</p>
+      <p class="note">Маршрут и тропы нанесены по GPS-трекам; лесная дорога не размечена указателями. На местности ориентируйтесь по жёлтым указателям с номерами. Заблудились — идите по указателям. Не можете идти — звоните 112 и назовите номер ближайшего указателя.</p>
     </section>
 
     <section class="view" id="view-pano" role="tabpanel" aria-labelledby="tab-pano">
