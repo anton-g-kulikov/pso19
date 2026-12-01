@@ -1,0 +1,112 @@
+---
+layout: trail-map
+title: "Тогыз-Аз: Тропа предков и Тропа героев"
+description: "Интерактивная карта маршрутов у с. Ефремкино: Тропа предков, Тропа героев, объекты на маршруте, жёлтые указатели и экстренная помощь."
+permalink: /trails/togyz-az/
+assets: /assets/trails/togyz-az/
+---
+<div class="app" id="app">
+  <header class="bar">
+    <a class="bar__home" href="{{ '/' | relative_url }}" aria-label="На главную ПСО РХ">ПСО&nbsp;РХ</a>
+    <div class="bar__title">
+      <h1>Тогыз-Аз</h1>
+      <p>Тропа предков · Тропа героев</p>
+    </div>
+    <button class="sos" type="button" data-open="sos" aria-haspopup="dialog">SOS</button>
+  </header>
+
+  <div class="here" id="here" hidden>
+    <button class="here__head" type="button" aria-expanded="false" aria-controls="here-body">
+      <span class="here__pin" aria-hidden="true"></span>
+      <span class="here__name"></span>
+      <span class="here__chev" aria-hidden="true"></span>
+    </button>
+    <div class="here__body" id="here-body" hidden></div>
+  </div>
+
+  <main class="stage" id="stage">
+    <div class="tabs" role="tablist" aria-label="Вид карты">
+      <button role="tab" id="tab-pano" aria-selected="true" aria-controls="view-pano" data-view="pano">3D-вид</button>
+      <button role="tab" id="tab-map" aria-selected="false" aria-controls="view-map" data-view="map">Карта</button>
+    </div>
+
+    <section class="view" id="view-pano" role="tabpanel" aria-labelledby="tab-pano">
+      <div class="content" id="pano-content">
+        <img id="pano-img" alt="Объёмный вид скального массива Тогыз-Аз и долины Белого Июса с маршрутами" draggable="false" />
+        <svg class="overlay" id="pano-ov" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <section class="view" id="view-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+      <div class="content" id="map-content">
+        <div id="map-base"></div>
+        <svg class="overlay" id="map-ov" aria-hidden="true"></svg>
+      </div>
+      <div class="north" aria-hidden="true">С</div>
+    </section>
+
+    <div class="fab">
+      <button type="button" class="fab__btn fab__gps" id="btn-gps" aria-label="Показать, где я">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8" fill="none"/></svg>
+      </button>
+      <button type="button" class="fab__btn" id="btn-in" aria-label="Приблизить">+</button>
+      <button type="button" class="fab__btn" id="btn-out" aria-label="Отдалить">−</button>
+    </div>
+    <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+  </main>
+
+  <aside class="sheet" id="sheet" aria-label="Объекты и информация">
+    <button class="sheet__grip" type="button" id="sheet-grip" aria-expanded="false" aria-controls="sheet-body">
+      <span class="sheet__handle" aria-hidden="true"></span>
+      <span class="sheet__peek" id="sheet-peek">Что на маршруте</span>
+    </button>
+    <div class="sheet__body" id="sheet-body">
+      <article class="card" id="card" hidden>
+        <div class="card__top">
+          <span class="num" id="card-num"></span>
+          <h2 id="card-title"></h2>
+          <button type="button" class="card__close" id="card-close" aria-label="Закрыть">×</button>
+        </div>
+        <p class="card__warn" id="card-warn" hidden></p>
+        <p id="card-text"></p>
+        <p class="card__approx" id="card-approx" hidden>Место на схеме указано приблизительно.</p>
+        <div class="card__nav">
+          <button type="button" id="card-prev">← Назад</button>
+          <button type="button" id="card-show">Показать на карте</button>
+          <button type="button" id="card-next">Далее →</button>
+        </div>
+      </article>
+
+      <section id="list-wrap">
+        <h2 class="h2">Что на маршруте</h2>
+        <ol class="list" id="list"></ol>
+      </section>
+
+      <section class="legend">
+        <h2 class="h2">Обозначения</h2>
+        <ul>
+          <li><span class="lg lg--main"></span>Маршрут по жёлтым указателям <small id="len"></small></li>
+          <li><span class="lg lg--other"></span>Другие тропы</li>
+          <li><span class="lg lg--panel"></span>Информационный стенд</li>
+          <li><span class="lg lg--vc">В</span>Визит-центр «Тропа предков»</li>
+        </ul>
+        <p class="note">Линии маршрутов нанесены приблизительно. На местности ориентируйтесь по жёлтым указателям с номерами. Заблудились — идите по указателям. Не можете идти — звоните 112 и назовите номер ближайшего указателя.</p>
+      </section>
+
+      <section class="about">
+        <p>Сделано в рамках проекта «Безопасный туризм в Хакасии» РОО «ОПСО РХ» при поддержке Министерства экономического развития Республики Хакасия.</p>
+        <p class="credits">Карта: © участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · рельеф: Copernicus DEM GLO-30 · растительность: ESA WorldCover 2021.</p>
+      </section>
+    </div>
+  </aside>
+
+  <dialog class="sos-dlg" id="sos" aria-labelledby="sos-title">
+    <h2 id="sos-title">Экстренная помощь</h2>
+    <a class="call call--main" href="tel:112">Позвонить 112</a>
+    <a class="call" id="call-admin" href="tel:+79233951418">Администратор ТЭО «Тропа предков»<b>8-923-395-14-18</b></a>
+    <p>Назовите номер ближайшего жёлтого указателя и что случилось. Оставайтесь на месте, если не можете безопасно идти.</p>
+    <p class="sos-coords" id="sos-coords" hidden></p>
+    <form method="dialog"><button class="sos-close">Закрыть</button></form>
+  </dialog>
+  <noscript><p class="nojs">Для интерактивной карты включите JavaScript. Экстренная помощь: 112.</p></noscript>
+</div>
