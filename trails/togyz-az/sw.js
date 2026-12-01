@@ -1,5 +1,5 @@
 /* Offline cache for /trails/togyz-az/ — bump VERSION when assets change */
-const VERSION = 'togyz-az-v2';
+const VERSION = 'togyz-az-v3';
 const SCOPE = self.registration.scope;                      // …/trails/togyz-az/
 const ASSETS = new URL('../../assets/trails/togyz-az/', SCOPE).href;
 const PRECACHE = [SCOPE, ...['trail-map.css', 'trail-map.js', 'data.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
