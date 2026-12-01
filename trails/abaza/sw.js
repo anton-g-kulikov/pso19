@@ -1,9 +1,10 @@
 /* Offline cache for /trails/abaza/ — bump VERSION when assets change */
-const VERSION = 'abaza-v2';
+const VERSION = 'abaza-v3';
 const SCOPE = self.registration.scope;                      // …/trails/abaza/
 const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
 const ASSETS = COMMON + 'abaza/';
-const PRECACHE = [SCOPE, COMMON + 'trail-map.css', COMMON + 'trail-map.js',
+const LOGO = new URL('../../assets/images/logo/opso-logo.svg', SCOPE).href;
+const PRECACHE = [SCOPE, COMMON + 'trail-map.css', COMMON + 'trail-map.js', LOGO,
   ...['data.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
 
 self.addEventListener('install', (e) => {
@@ -39,7 +40,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // images + Google Fonts: stale-while-revalidate
-  if (url.href.startsWith(ASSETS) || url.host.endsWith('fonts.googleapis.com') || url.host.endsWith('fonts.gstatic.com')) {
+  if (url.href.startsWith(ASSETS) || url.href === LOGO || url.host.endsWith('fonts.googleapis.com') || url.host.endsWith('fonts.gstatic.com')) {
     e.respondWith(caches.open(VERSION).then((ch) => ch.match(req).then((hit) => {
       const net = fetch(req).then((r) => { if (r.ok || r.type === 'opaque') ch.put(req, r.clone()); return r; }).catch(() => hit);
       return hit || net;
