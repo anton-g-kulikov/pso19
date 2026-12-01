@@ -1,5 +1,5 @@
 /* Offline cache for /trails/togyz-az/ — bump VERSION when assets change */
-const VERSION = 'togyz-az-v6';
+const VERSION = 'togyz-az-v7';
 const SCOPE = self.registration.scope;                      // …/trails/togyz-az/
 const ASSETS = new URL('../../assets/trails/togyz-az/', SCOPE).href;
 const PRECACHE = [SCOPE, ...['trail-map.css', 'trail-map.js', 'data.json', 'photos.json', 'map.svg', 'panorama-small.jpg', 'panorama.jpg'].map((f) => ASSETS + f)];
@@ -20,7 +20,19 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(SCOPE)));
     return;
   }
-  // our assets + Google Fonts: stale-while-revalidate
+  // code and data (css/js/json/svg): network first so a deploy shows up on the next load;
+  // the saved copy is used offline or when the network is too slow (4 s)
+  if (url.href.startsWith(ASSETS) && /\.(css|js|json|svg)$/.test(url.pathname)) {
+    e.respondWith(caches.open(VERSION).then(async (ch) => {
+      const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
+        .then((r) => { if (r.ok) ch.put(req, r.clone()); return r; });
+      const hit = await ch.match(req);
+      if (!hit) return net;
+      return Promise.race([net, new Promise((res) => setTimeout(() => res(hit), 4000))]).catch(() => hit);
+    }));
+    return;
+  }
+  // images + Google Fonts: stale-while-revalidate
   if (url.href.startsWith(ASSETS) || url.host.endsWith('fonts.googleapis.com') || url.host.endsWith('fonts.gstatic.com')) {
     e.respondWith(caches.open(VERSION).then((ch) => ch.match(req).then((hit) => {
       const net = fetch(req).then((r) => { if (r.ok || r.type === 'opaque') ch.put(req, r.clone()); return r; }).catch(() => hit);

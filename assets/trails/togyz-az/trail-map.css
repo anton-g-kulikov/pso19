@@ -8,6 +8,7 @@
   --yel: #ffe500;
   --blk: #141414;
   --red: #e5383b;
+  --trail: #e8352e;
   --sheet-peek: 64px;
   --font: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -71,11 +72,17 @@ a { color: var(--yel); }
 #pano-img { display: block; user-select: none; -webkit-user-drag: none; }
 #map-base svg { display: block; }
 .overlay { position: absolute; left: 0; top: 0; overflow: visible; }
-.overlay .rt-case { fill: none; stroke: var(--blk); stroke-linecap: round; stroke-linejoin: round; }
-.overlay .rt { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.overlay .rt--main { stroke: var(--yel); }
-.overlay .rt--other { stroke: #fff; stroke-dasharray: 6 5; }
-.overlay .rt--hidden { stroke-dasharray: 3 6; opacity: .75; }
+.overlay .tr-case { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
+.overlay .tr { fill: none; stroke: var(--trail); stroke-linecap: round; stroke-linejoin: round; }
+/* yellow pointer glyphs (stroke stays ~1.2 px on screen) */
+.overlay .ptr { fill: var(--yel); stroke: var(--blk); stroke-width: calc(var(--k, 1) * 1.2px); stroke-linejoin: round; }
+.overlay .ptr--hidden { opacity: .55; }
+.rname text { font: 700 12px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--blk); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.overlay.is-far .rname { display: none; }
+.rname--main text { font-size: 14px; font-weight: 800; }
+.mk-amb .amb-body { fill: #fff; stroke: var(--blk); stroke-width: 1.4; }
+.mk-amb .amb-cross { fill: var(--trail); }
+.mk-amb .amb-wheel { fill: var(--blk); }
 .mk { cursor: pointer; }
 .mk circle.hit { fill: transparent; }
 .mk .dot { fill: var(--blk); stroke: var(--ink); stroke-width: 2; }
@@ -200,10 +207,14 @@ a { color: var(--yel); }
 .legend .note { margin: 10px 0 0; }
 .legend ul { list-style: none; padding: 0; margin: 0; }
 .legend li { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 15px; }
-.legend small { color: var(--mute); }
+.legend small { display: block; margin-top: 2px; color: var(--mute); }
 .lg { flex: none; width: 36px; height: 8px; border-radius: 4px; display: inline-grid; place-items: center; }
-.lg--main { background: var(--yel); box-shadow: 0 0 0 2px var(--blk); }
-.lg--other { height: 0; border-top: 3px dashed #fff; border-radius: 0; }
+.lg--ptr { width: 36px; height: 14px; }
+.lg--ptr svg { width: 36px; height: 14px; overflow: visible; }
+.lg--ptr polygon { fill: var(--yel); stroke: var(--blk); stroke-width: 1.2; stroke-linejoin: round; }
+.lg--trail { height: 4px; border-radius: 2px; background: var(--trail); box-shadow: 0 0 0 1.5px #fff; }
+.lg--amb { width: 36px; height: 20px; }
+.lg--amb svg { width: 34px; height: 20px; }
 .lg--panel { width: 14px; height: 14px; margin: 0 11px; transform: rotate(45deg); background: var(--ink); border: 2px solid var(--blk); border-radius: 0; }
 .lg--num { width: 24px; height: 24px; margin: 0 6px; border-radius: 50%; background: var(--blk); border: 2px solid var(--ink); font-weight: 800; font-size: 12px; }
 .lg--vc { width: 24px; height: 24px; margin: 0 6px; border-radius: 50%; background: #fff; color: var(--blk); font-weight: 800; font-size: 12px; }

@@ -39,11 +39,12 @@ assets: /assets/trails/togyz-az/
         <button type="button" class="legend__close" id="legend-close" aria-label="Закрыть обозначения">×</button>
       </div>
       <ul>
-        <li><span class="lg lg--main"></span><span>Маршрут по жёлтым указателям <small id="len"></small></span></li>
-        <li><span class="lg lg--other"></span>Другие тропы</li>
+        <li><span class="lg lg--ptr"><svg viewBox="0 0 36 14" aria-hidden="true"><polygon points="1,7 4.6,2.75 16,2.75 14,7 16,11.25 4.6,11.25"/><polygon points="19,7 22.6,2.75 34,2.75 32,7 34,11.25 22.6,11.25"/></svg></span><span>Маршрут по жёлтым указателям к Визит-центру <small id="len"></small></span></li>
+        <li><span class="lg lg--trail"></span>Тропы: предков, шаманов, вдоль реки</li>
         <li><span class="lg lg--num">1</span>Объект — нажмите, чтобы прочитать описание</li>
         <li><span class="lg lg--panel"></span>Информационный стенд</li>
         <li><span class="lg lg--vc">В</span>Визит-центр «Тропа предков»</li>
+        <li><span class="lg lg--amb"><svg viewBox="-1 -1 32 18" aria-hidden="true"><path d="M0,3 q0,-3 3,-3 h17 l6,6 h2 q2,0 2,2 v7 h-30 z" fill="#fff" stroke="#141414" stroke-width="1.4"/><rect x="7" y="4" width="2.4" height="7" fill="#e8352e"/><rect x="4.7" y="6.3" width="7" height="2.4" fill="#e8352e"/><circle cx="7" cy="13" r="2.6" fill="#141414"/><circle cx="23" cy="13" r="2.6" fill="#141414"/></svg></span>Место подъезда машин экстренной помощи</li>
       </ul>
       <p class="note">Линии маршрутов нанесены приблизительно. На местности ориентируйтесь по жёлтым указателям с номерами. Заблудились — идите по указателям. Не можете идти — звоните 112 и назовите номер ближайшего указателя.</p>
     </section>
@@ -111,7 +112,8 @@ assets: /assets/trails/togyz-az/
   <dialog class="sos-dlg" id="sos" aria-labelledby="sos-title">
     <h2 id="sos-title">Экстренная помощь</h2>
     <a class="call call--main" href="tel:112">Позвонить 112</a>
-    <a class="call" id="call-admin" href="tel:+79233951418">Администратор ТЭО «Тропа предков»<b>8-923-395-14-18</b></a>
+    <a class="call" id="call-admin" href="tel:+79509607077">Администратор ТЭО «Тропа предков»<b>8-950-960-70-77</b></a>
+    <a class="call" id="call-pso" href="tel:+79233959081">Поисково-спасательный отряд РХ<b>8-923-395-90-81</b></a>
     <p>Назовите номер ближайшего жёлтого указателя и что случилось. Оставайтесь на месте, если не можете безопасно идти.</p>
     <p class="sos-coords" id="sos-coords" hidden></p>
     <form method="dialog"><button class="sos-close">Закрыть</button></form>
