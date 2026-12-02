@@ -76,12 +76,22 @@ a { color: var(--yel); }
 .overlay .tr { fill: none; stroke: var(--trail); stroke-linecap: round; stroke-linejoin: round; }
 .overlay .rd { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
 .mk-dot circle { fill: var(--yel); stroke: var(--blk); stroke-width: 2; }
+.overlay .pv-case { fill: none; stroke: var(--blk); stroke-opacity: .65; stroke-linecap: round; stroke-linejoin: round; }
+.overlay .pv { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
+.tag__bg { fill: #fff; stroke: var(--blk); stroke-width: 1.5; }
+.tag__bg0 { fill: #fff; }
+.tag__ink { fill: var(--blk); }
+.tag__txt { font: 900 9.5px var(--font); fill: var(--blk); text-anchor: middle; dominant-baseline: central; }
+.tag--parking .tag__bg { fill: #2f6fdb; stroke: #fff; }
+.tag--parking .tag__txt { font-size: 13px; fill: #fff; }
+.mk-vp__lead { stroke: var(--ink); stroke-width: 1.3; }
+.mk-vp__dot { fill: var(--yel); stroke: var(--blk); stroke-width: 1.6; }
 .rname--road text { font-style: italic; font-weight: 600; font-size: 11px; }
 /* yellow pointer glyphs (stroke stays ~1.2 px on screen) */
 .overlay .ptr { fill: var(--yel); stroke: var(--blk); stroke-width: calc(var(--k, 1) * 1.2px); stroke-linejoin: round; }
 .overlay .ptr--hidden { opacity: .55; }
 .rname text { font: 700 12px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--blk); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-.overlay.is-far .rname { display: none; }
+.overlay.is-far .rname, .overlay.is-far .mk-tag, .overlay.is-far .mk-vp, .overlay.is-far .mk-tent { display: none; }   /* flat map, whole-route zoom: names and small icons wait for a closer zoom */
 .rname--main text { font-size: 14px; font-weight: 800; }
 .mk-tent .tent { fill: #fff; stroke: var(--blk); stroke-width: 2.2; stroke-linejoin: round; }
 .mk-tent .tent-door { fill: none; stroke: var(--blk); stroke-width: 1.6; }
@@ -223,6 +233,8 @@ a { color: var(--yel); }
 .lg--amb { width: 36px; height: 20px; }
 .lg--tent svg, .lg--sign svg { width: 24px; height: 24px; margin: 0 6px; }
 .lg--tent, .lg--sign { width: 36px; height: 24px; }
+.lg--tag { width: 36px; height: 24px; }
+.lg--tag svg { width: 22px; height: 22px; margin: 1px 7px; }
 .lg--amb svg { width: 34px; height: 20px; }
 .lg--panel { width: 14px; height: 14px; margin: 0 11px; transform: rotate(45deg); background: var(--ink); border: 2px solid var(--blk); border-radius: 0; }
 .lg--num { width: 24px; height: 24px; margin: 0 6px; border-radius: 50%; background: var(--blk); border: 2px solid var(--ink); font-weight: 800; font-size: 12px; }
