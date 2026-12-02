@@ -188,8 +188,8 @@
     return { len: cum[cum.length - 1], at };
   }
   function pointerShape(cx, cy, ang, L, H) {
-    const t = 0.42 * H, nt = 0.23 * H;
-    const loc = [[L / 2, 0], [L / 2 - t, -H / 2], [-L / 2, -H / 2], [-L / 2 + nt, 0], [-L / 2, H / 2], [L / 2 - t, H / 2]];
+    const t = 0.42 * H;   // arrow tip; the tail is straight, like the real trail signs
+    const loc = [[L / 2, 0], [L / 2 - t, -H / 2], [-L / 2, -H / 2], [-L / 2, H / 2], [L / 2 - t, H / 2]];
     const c = Math.cos(ang), s = Math.sin(ang);
     return loc.map(([x, y]) => `${(cx + x * c - y * s).toFixed(1)},${(cy + x * s + y * c).toFixed(1)}`).join(' ');
   }
