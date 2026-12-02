@@ -475,7 +475,7 @@
     if ($('len')) $('len').textContent = D.stats || (D.lengths ? `Визит-центр → Перекрёсток троп ≈${km(D.lengths.approach)} км → Поляна квадроциклистов ≈${km(D.lengths.geroev)} км` : '');
     const n = D.sights.length, n10 = n % 10, n100 = n % 100;
     const word = n10 === 1 && n100 !== 11 ? 'объект' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'объекта' : 'объектов';
-    $('sheet-peek').textContent = `Что на маршруте · ${n} ${word}`;
+    $('sheet-peek').textContent = D.sights_head ? `${D.sights_head} · ${n}` : `Что на маршруте · ${n} ${word}`;
     buildDistances();
     $('sheet-grip').addEventListener('click', () => setSheet($('sheet').classList.contains('is-open') || $('sheet').classList.contains('is-card') ? 'closed' : 'open'));
     $('card-close').addEventListener('click', closeCard);
