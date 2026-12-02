@@ -40,7 +40,7 @@ photos: true
         <button type="button" class="legend__close" id="legend-close" aria-label="Закрыть обозначения">×</button>
       </div>
       <ul>
-        <li><span class="lg lg--ptr"><svg viewBox="0 0 36 14" aria-hidden="true"><polygon points="1,7 4.6,2.75 16,2.75 16,11.25 4.6,11.25"/><polygon points="19,7 22.6,2.75 34,2.75 34,11.25 22.6,11.25"/></svg></span><span>Маршрут по жёлтым указателям к Визит-центру <small id="len"></small></span></li>
+        <li><span class="lg lg--ptr"><svg viewBox="0 0 36 14" aria-hidden="true"><polygon points="1,7 4.6,2.75 16,2.75 16,11.25 4.6,11.25"/><polygon points="19,7 22.6,2.75 34,2.75 34,11.25 22.6,11.25"/></svg></span><span>Маршрут по жёлтым указателям к Визит-центру</span></li>
         <li><span class="lg lg--trail"></span>Тропы: предков, шаманов</li>
         <li><span class="lg lg--road"></span>Лесная дорога (без указателей)</li>
         <li><span class="lg lg--num">1</span>Объект — нажмите, чтобы прочитать описание</li>
@@ -106,6 +106,10 @@ photos: true
       <section id="list-wrap">
         <h2 class="h2">Что на маршруте</h2>
         <ol class="list" id="list"></ol>
+        <section class="dist" id="dist" aria-labelledby="dist-title" hidden>
+          <div class="dist__head"><h2 class="h2" id="dist-title">Протяжённость</h2><span class="dist__note">примерно</span></div>
+          <ul class="dist__list" id="dist-list"></ul>
+        </section>
       </section>
 
       <section class="about">
