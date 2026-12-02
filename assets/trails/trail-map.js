@@ -251,7 +251,7 @@
   }
   // trail start without a visitor centre: tent (the rescue team's planned base) with a label
   function tentMarker(pz, svg, m, key) {
-    const g = svgEl('g', { class: 'mk-tent', role: 'img', 'aria-label': m.label || 'Палатка' }, svg);
+    const g = svgEl('g', { class: 'mk-tent' + (m.small ? ' mk-small' : ''), role: 'img', 'aria-label': m.label || 'Палатка' }, svg);
     const i = svgEl('g', { transform: `translate(${m.dx || 0} ${m.dy || 0})` }, g);   // screen-px offset from the point
     svgEl('path', { d: 'M-11,8 L0,-11 L11,8 Z', class: 'tent' }, i);
     svgEl('path', { d: 'M0,-11 L-3,8 M0,-11 L3,8', class: 'tent-door' }, i);
@@ -284,7 +284,7 @@
   }
   // the first viewpoint: dot on the route, a short leader, then steps · camera · steps and its name (as on print)
   function viewpointMarker(pz, svg, m, key) {
-    const g = svgEl('g', { class: 'mk-vp' }, svg);
+    const g = svgEl('g', { class: 'mk-vp' + (m.small ? ' mk-small' : '') }, svg);
     // panorama: icons below-left, as on print; flat map: above-left, clear of the grotto (sight 1) just south of it
     const y = key === 'map' ? -20 : 20;
     svgEl('path', { d: `M0,0 L-20,${y > 0 ? 11 : -11}`, class: 'mk-vp__lead' }, g);
@@ -294,7 +294,7 @@
     pz.addMarker(g, m[key][0], m[key][1]);
   }
   function tagMarker(pz, svg, m, key, kind) {
-    const g = svgEl('g', { class: `mk-tag mk-${kind}`, role: 'img', 'aria-label': kind === 'wc' ? 'Туалеты' : 'Парковка' }, svg);
+    const g = svgEl('g', { class: `mk-tag mk-${kind}` + (m.small ? ' mk-small' : ''), role: 'img', 'aria-label': kind === 'wc' ? 'Туалеты' : 'Парковка' }, svg);
     tag(g, kind, m.dx || 0, m.dy || 0);
     pz.addMarker(g, m[key][0], m[key][1]);
   }
@@ -409,7 +409,9 @@
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('width', w); svg.setAttribute('height', h);
     pano = new PanZoom($('view-pano'), $('pano-content'), w, h, { maxS: 2.2, cover: true });
     drawTrails(svg, D.trails, 'pano');
-    pano.opts.onChange = pointerLayer(svg, 'pano');
+    const layPano = pointerLayer(svg, 'pano');
+    // small icons (data: small) wait for a zoom where they sit clear of the numbers; phones held upright never go below it
+    pano.opts.onChange = (s) => { layPano(s); svg.classList.toggle('hide-small', s < 0.45); };
     routeLabels(pano, svg, 'pano');
     extraMarkers(pano, svg, 'pano');
     addPanelsAndSights(pano, svg, 'pano');
@@ -434,7 +436,7 @@
     signMarkers(map, svg, D.signs);   // under the pointer glyphs
     // route names need room: on the flat map show them only once zoomed in past the whole-route view
     const layMap = pointerLayer(svg, 'map');
-    map.opts.onChange = (s) => { layMap(s); svg.classList.toggle('is-far', s < 0.22); };
+    map.opts.onChange = (s) => { layMap(s); svg.classList.toggle('is-far', s < 0.22); svg.classList.toggle('hide-small', s < 0.3); };
     routeLabels(map, svg, 'map');
     extraMarkers(map, svg, 'map');
     addPanelsAndSights(map, svg, 'map');
@@ -474,6 +476,7 @@
     const n = D.sights.length, n10 = n % 10, n100 = n % 100;
     const word = n10 === 1 && n100 !== 11 ? 'объект' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'объекта' : 'объектов';
     $('sheet-peek').textContent = `Что на маршруте · ${n} ${word}`;
+    buildDistances();
     $('sheet-grip').addEventListener('click', () => setSheet($('sheet').classList.contains('is-open') || $('sheet').classList.contains('is-card') ? 'closed' : 'open'));
     $('card-close').addEventListener('click', closeCard);
     $('card-prev').addEventListener('click', () => openCard(active > 1 ? active - 1 : D.sights.length));
@@ -485,6 +488,21 @@
       $(id).href = 'tel:' + D.phones[num];
       $(id).querySelector('b').textContent = D.phones[label];
     }
+  }
+  // «Протяжённость»: route sections and trail lengths (print panels' block); a new group starts after a divider
+  function buildDistances() {
+    const box = $('dist'), ul = $('dist-list');
+    if (!box || !D.distances || !D.distances.length) return;
+    let group = null;
+    for (const r of D.distances) {
+      const li = document.createElement('li');
+      li.className = 'dist__row' + (r.bold ? ' dist__row--total' : '') + (group !== null && r.group !== group ? ' dist__row--sep' : '');
+      const lab = document.createElement('span'); lab.textContent = r.label;
+      const val = document.createElement('b'); val.textContent = (r.m / 1000).toFixed(1).replace('.', ',') + ' км';
+      li.append(lab, val); ul.appendChild(li);
+      group = r.group;
+    }
+    box.hidden = false;
   }
   function setSheet(state) {
     const sh = $('sheet');

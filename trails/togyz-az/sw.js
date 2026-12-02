@@ -1,5 +1,5 @@
 /* Offline cache for /trails/togyz-az/ — bump VERSION when assets change */
-const VERSION = 'togyz-az-v14';
+const VERSION = 'togyz-az-v16';
 const SCOPE = self.registration.scope;                      // …/trails/togyz-az/
 const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
 const ASSETS = COMMON + 'togyz-az/';

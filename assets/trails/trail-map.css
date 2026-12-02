@@ -91,7 +91,8 @@ a { color: var(--yel); }
 .overlay .ptr { fill: var(--yel); stroke: var(--blk); stroke-width: calc(var(--k, 1) * 1.2px); stroke-linejoin: round; }
 .overlay .ptr--hidden { opacity: .55; }
 .rname text { font: 700 12px var(--font); fill: var(--ink); paint-order: stroke; stroke: var(--blk); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
-.overlay.is-far .rname, .overlay.is-far .mk-tag, .overlay.is-far .mk-vp, .overlay.is-far .mk-tent { display: none; }   /* flat map, whole-route zoom: names and small icons wait for a closer zoom */
+.overlay.is-far .rname { display: none; }          /* flat map, whole-route zoom: route names wait for a closer zoom */
+.overlay.hide-small .mk-small { display: none; }   /* small icons (WC, P, viewpoint, warming tent) likewise, on both views */
 .rname--main text { font-size: 14px; font-weight: 800; }
 .mk-tent .tent { fill: #fff; stroke: var(--blk); stroke-width: 2.2; stroke-linejoin: round; }
 .mk-tent .tent-door { fill: none; stroke: var(--blk); stroke-width: 1.6; }
@@ -185,6 +186,15 @@ a { color: var(--yel); }
 }
 .list .num { grid-row: span 2; }
 .list b { font-size: 16px; }
+.dist { margin-top: 6px; }
+.dist__head { display: flex; align-items: baseline; justify-content: space-between; }
+.dist__note { color: var(--mute); font-size: 12px; }
+.dist__list { list-style: none; margin: 0; padding: 0; }
+.dist__row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 15px; line-height: 1.3; }
+.dist__row b { flex: none; font-weight: 800; }
+.dist__row--sep { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 11px; }
+.dist__row--total { font-weight: 800; }
+.dist__row--total b { color: var(--yel); }
 .list small { color: var(--mute); font-size: 13.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .num {
   width: 28px; height: 28px; border-radius: 50%; background: var(--blk); border: 2px solid var(--ink);

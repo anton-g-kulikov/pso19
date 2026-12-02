@@ -1,5 +1,5 @@
 /* Offline cache for /trails/abaza/ — bump VERSION when assets change */
-const VERSION = 'abaza-v5';
+const VERSION = 'abaza-v6';
 const SCOPE = self.registration.scope;                      // …/trails/abaza/
 const COMMON = new URL('../../assets/trails/', SCOPE).href;   // map code shared by all trails
 const ASSETS = COMMON + 'abaza/';
