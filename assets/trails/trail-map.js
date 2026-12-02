@@ -160,6 +160,11 @@
         if (run.length < 2) continue;
         const d = 'M' + run.map((p) => `${p[0]},${p[1]}`).join('L');
         if (r.style === 'road') { svgEl('path', { d, class: 'rd', 'data-sw': 1.8, 'data-dash': '7 4', opacity: v ? 0.85 : 0.45 }, g); continue; }
+        if (r.style === 'paved') {
+          svgEl('path', { d, class: 'pv-case', 'data-sw': 5 }, g);
+          svgEl('path', { d, class: 'pv', 'data-sw': 3 }, g);
+          continue;
+        }
         svgEl('path', { d, class: 'tr-case', 'data-sw': w + 2.6, opacity: v ? 0.95 : 0.5 }, g);
         svgEl('path', { d, class: 'tr', 'data-sw': w, opacity: v ? 1 : 0.5 }, g);
       }
@@ -229,17 +234,19 @@
 
   function sightMarker(pz, svg, s, xy, onClick) {
     const g = svgEl('g', { class: 'mk', 'data-n': s.n, role: 'button', 'aria-label': `${s.n}. ${s.name}` }, svg);
-    svgEl('circle', { r: 22, class: 'hit' }, g);
-    svgEl('circle', { r: 13, class: 'dot' }, g);
-    svgEl('text', { y: 0.5 }, g).textContent = s.n;
+    // off: screen-px offset, for a sight standing at a panel so its number sits beside the panel marker
+    const i = s.off ? svgEl('g', { transform: `translate(${s.off[0]} ${s.off[1]})` }, g) : g;
+    svgEl('circle', { r: 22, class: 'hit' }, i);
+    svgEl('circle', { r: 13, class: 'dot' }, i);
+    svgEl('text', { y: 0.5 }, i).textContent = s.n;
     g.addEventListener('click', () => onClick(s.n));
     pz.addMarker(g, xy[0], xy[1]);
     return g;
   }
-  function vcMarker(pz, svg, xy) {
+  function vcMarker(pz, svg, xy, lab = {}) {
     const g = svgEl('g', { class: 'mk-vc' }, svg);
     svgEl('circle', { r: 12 }, g); svgEl('text', { y: 0.5 }, g).textContent = 'В';
-    const l = svgEl('text', { x: 18, y: 18, class: 'mk-label' }, g); l.textContent = 'Визит-центр';
+    const l = svgEl('text', { x: lab.dx ?? 18, y: lab.dy ?? 18, 'text-anchor': lab.anchor || 'start', class: 'mk-label' }, g); l.textContent = 'Визит-центр';
     pz.addMarker(g, xy[0], xy[1]);
   }
   // trail start without a visitor centre: tent (the rescue team's planned base) with a label
@@ -259,6 +266,38 @@
       pz.addMarker(g, p[0], p[1]);
     }
   }
+  // white tag with a pictogram, centred at (x, y) in marker space (screen px): same set as the print panels
+  function tag(parent, kind, x, y) {
+    const t = svgEl('g', { class: `tag tag--${kind}`, transform: `translate(${x} ${y})` }, parent);
+    svgEl('rect', { x: -9, y: -9, width: 18, height: 18, rx: 3, class: 'tag__bg' }, t);
+    if (kind === 'camera') {
+      svgEl('rect', { x: -6, y: -3.4, width: 12, height: 8.2, rx: 1.3, class: 'tag__ink' }, t);
+      svgEl('rect', { x: -2.5, y: -5.4, width: 5, height: 2.5, class: 'tag__ink' }, t);
+      svgEl('circle', { cy: 0.8, r: 2.6, class: 'tag__bg0' }, t);
+      svgEl('circle', { cy: 0.8, r: 1.3, class: 'tag__ink' }, t);
+    } else if (kind === 'steps') {
+      svgEl('path', { d: 'M-6.2,5.6 v-3.8 h4.1 v-3.8 h4.1 v-3.8 h4.1 v11.4 z', class: 'tag__ink' }, t);
+    } else {
+      svgEl('text', { y: 0.5, class: 'tag__txt' }, t).textContent = kind === 'wc' ? 'WC' : 'P';
+    }
+    return t;
+  }
+  // the first viewpoint: dot on the route, a short leader, then steps · camera · steps and its name (as on print)
+  function viewpointMarker(pz, svg, m, key) {
+    const g = svgEl('g', { class: 'mk-vp' }, svg);
+    // panorama: icons below-left, as on print; flat map: above-left, clear of the grotto (sight 1) just south of it
+    const y = key === 'map' ? -20 : 20;
+    svgEl('path', { d: `M0,0 L-20,${y > 0 ? 11 : -11}`, class: 'mk-vp__lead' }, g);
+    svgEl('circle', { r: 4.5, class: 'mk-vp__dot' }, g);
+    for (const [k, x] of [['steps', -50], ['camera', -30], ['steps', -10]]) tag(g, k, x, y);
+    svgEl('text', { x: -64, y: y + 5, 'text-anchor': 'end', class: 'mk-label' }, g).textContent = m.label || '';
+    pz.addMarker(g, m[key][0], m[key][1]);
+  }
+  function tagMarker(pz, svg, m, key, kind) {
+    const g = svgEl('g', { class: `mk-tag mk-${kind}`, role: 'img', 'aria-label': kind === 'wc' ? 'Туалеты' : 'Парковка' }, svg);
+    tag(g, kind, m.dx || 0, m.dy || 0);
+    pz.addMarker(g, m[key][0], m[key][1]);
+  }
   function dotMarker(pz, svg, m, key) {
     const g = svgEl('g', { class: 'mk-dot' }, svg);
     svgEl('circle', { r: 5 }, g);
@@ -267,10 +306,12 @@
   }
   function extraMarkers(pz, svg, key) {
     if (D.ambulance) ambulanceMarker(pz, svg, D.ambulance[key]);
-    if (D.visitor) vcMarker(pz, svg, D.visitor[key]);
+    if (D.visitor) vcMarker(pz, svg, D.visitor[key], D.visitor.label);
     for (const m of D.markers || []) {
       if (m.type === 'tent') tentMarker(pz, svg, m, key);
       else if (m.type === 'dot') dotMarker(pz, svg, m, key);
+      else if (m.type === 'viewpoint') viewpointMarker(pz, svg, m, key);
+      else if (m.type === 'wc' || m.type === 'parking') tagMarker(pz, svg, m, key, m.type === 'wc' ? 'wc' : 'parking');
     }
   }
 
