@@ -391,9 +391,32 @@
     window.addEventListener('resize', () => { [pano, map].forEach((p) => p && p.apply(false)); sizeCard(); });
     const s = parseInt(qs.get('s'), 10);
     if (s >= 1 && s <= D.sights.length) openCard(s);
-    if ('serviceWorker' in navigator && T.sw && location.protocol === 'https:') {
-      navigator.serviceWorker.register(T.sw, { scope: T.scope }).catch(() => {});
-    }
+    if ('serviceWorker' in navigator && T.sw && location.protocol === 'https:') setupOffline();
+  }
+
+  // offline: one worker for all of /trails/ (it also catches the panels' QR addresses without the slash).
+  // Older per-trail workers (scope /trails/<slug>/) would shadow it, so they are removed first.
+  function setupOffline() {
+    const sw = navigator.serviceWorker;
+    const scope = new URL(T.scope, location.href).href;
+    sw.getRegistrations()
+      .then((regs) => Promise.all(regs.filter((r) => r.scope !== scope && r.scope.startsWith(new URL('/trails/', location.href).href))
+        .map((r) => r.unregister())))
+      .catch(() => {})
+      .then(() => sw.register(T.sw, { scope: T.scope }))
+      .then(() => sw.ready)
+      .then((reg) => {
+        // the files this trail needs offline; the worker saves them (missing optional ones are skipped)
+        const urls = [T.page, $('trail-css') && $('trail-css').href, $('trail-js') && $('trail-js').src,
+          document.querySelector('.bar__home img') && document.querySelector('.bar__home img').src,
+          A + 'data.json' + V, A + 'map.svg' + V, A + D.pano.small, A + D.pano.src];
+        if (T.photos) {
+          urls.push(A + 'photos.json' + V);
+          for (const list of Object.values(PHOTOS)) for (const p of list) urls.push(A + p.src);
+        }
+        if (reg.active) reg.active.postMessage({ type: 'cache', urls: urls.filter(Boolean) });
+      })
+      .catch(() => {});
   }
   const cur = () => (view === 'pano' ? pano : map);
 
