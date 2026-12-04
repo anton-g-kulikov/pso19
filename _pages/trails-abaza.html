@@ -1,7 +1,7 @@
 ---
 layout: trail-map
-title: "Первый пик Мохнатой: маршрут у г. Абаза"
-description: "Интерактивная карта маршрута на Первый пик горы Мохнатой у г. Абаза: жёлтые указатели, объекты на маршруте, безопасность и экстренная помощь."
+title: "Гора Мохнатая: маршрут у г. Абаза"
+description: "Интерактивная карта маршрута на гору Мохнатую у г. Абаза: тропа к Первому пику и обзорной точке, жёлтые указатели, безопасность и экстренная помощь."
 permalink: /trails/abaza/
 assets: /assets/trails/abaza/
 ---
@@ -9,8 +9,8 @@ assets: /assets/trails/abaza/
   <header class="bar">
     <a class="bar__home" href="{{ '/' | relative_url }}"><img src="{{ '/assets/images/logo/opso-logo.svg' | relative_url }}" width="48" height="48" alt="ПСО РХ — на главную" /></a>
     <div class="bar__title">
-      <h1>Первый пик Мохнатой</h1>
-      <p>г. Абаза · гора Мохнатая</p>
+      <h1>Гора Мохнатая</h1>
+      <p>г. Абаза</p>
     </div>
     <button class="sos" type="button" data-open="sos" aria-haspopup="dialog">SOS</button>
   </header>
@@ -40,16 +40,18 @@ assets: /assets/trails/abaza/
       </div>
       <ul>
         <li><span class="lg lg--ptr"><svg viewBox="0 0 36 14" aria-hidden="true"><polygon points="1,7 4.6,2.75 16,2.75 16,11.25 4.6,11.25"/><polygon points="19,7 22.6,2.75 34,2.75 34,11.25 22.6,11.25"/></svg></span><span>Маршрут по жёлтым указателям (к началу маршрута) <small id="len"></small></span></li>
+        <li><span class="lg lg--trail"></span>Тропа к Первому пику и к обзорной точке</li>
         <li><span class="lg lg--num">1</span>Объект — нажмите, чтобы прочитать описание</li>
-        <li><span class="lg lg--tent"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-11,8 L0,-11 L11,8 Z" fill="#fff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><path d="M0,-11 L-3,8 M0,-11 L3,8" fill="none" stroke="#141414" stroke-width="1.6"/></svg></span>Начало маршрута · штаб-палатка отряда (планируется)</li>
+        <li><span class="lg lg--tent"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-11,8 L0,-11 L11,8 Z" fill="#fff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><path d="M0,-11 L-3,8 M0,-11 L3,8" fill="none" stroke="#141414" stroke-width="1.6"/></svg></span>Палатка для обогрева: печь</li>
+        <li><span class="lg lg--panel"></span>Информационный стенд</li>
         <li><span class="lg lg--sign"><svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-3.5" y="-3.5" width="7" height="7" transform="rotate(45)" fill="#141414" stroke="#ffe500" stroke-width="1.5"/></svg></span>Место указателя (на карте)</li>
       </ul>
-      <p class="note">Линия маршрута нанесена по GPS-треку отряда. На местности ориентируйтесь по жёлтым указателям: они ведут вниз, к началу маршрута. Заблудились — оставайтесь на месте, звоните 112 и сообщите координаты.</p>
+      <p class="note">Тропа нанесена по GPS-треку заказчика, указатели — по точкам отряда. На местности ориентируйтесь по жёлтым указателям: они ведут к началу маршрута. Заблудились или не можете идти — оставайтесь на месте, звоните 112 и назовите номер ближайшего указателя или координаты.</p>
     </section>
 
     <section class="view" id="view-pano" role="tabpanel" aria-labelledby="tab-pano">
       <div class="content" id="pano-content">
-        <img id="pano-img" alt="Объёмный вид склонов горы Мохнатой над Абазой с маршрутом на Первый пик" draggable="false" />
+        <img id="pano-img" alt="Объёмный вид склонов горы Мохнатой над Абазой: тропа к Первому пику и обзорной точке, жёлтые указатели" draggable="false" />
         <svg class="overlay" id="pano-ov" aria-hidden="true"></svg>
       </div>
     </section>
@@ -105,6 +107,17 @@ assets: /assets/trails/abaza/
         <p>Район Абазы эндемичен по клещевому энцефалиту: прививка, закрытая одежда, осмотр каждые 1–2 часа. В 2026 году медведи выходили к городу: держитесь группой, шумите, не оставляйте еду и мусор. Зимой световой день около 7,5 часа — начинайте подъём до полудня.</p>
       </section>
 
+      <section class="radio" aria-labelledby="radio-title">
+        <h2 class="h2" id="radio-title">Радиосвязь</h2>
+        <p>Для экстренной связи и взаимопомощи на территории работает дуплексный ретранслятор с открытым каналом. Радиостанцию можно взять по согласованию с отрядом.</p>
+        <p class="radio__freq">Частоты (приём / передача) уточняются.</p>
+      </section>
+
+      <section class="donate">
+        <a class="donate__btn" href="https://qr.nspk.ru/BS1A006QAKRR2G539VLAMKH1LPAQ1L2L" target="_blank" rel="noopener">Поддержать работу отряда</a>
+        <p>Перевод через СБП: откроется приложение вашего банка.</p>
+      </section>
+
       <section class="about">
         <p>Сделано в рамках проекта «Безопасный туризм в Хакасии» РОО «ОПСО РХ» при поддержке Министерства экономического развития Республики Хакасия.</p>
         <p class="credits">Карта: © участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · рельеф: Copernicus DEM GLO-30 · растительность: ESA WorldCover 2021.</p>
@@ -117,7 +130,10 @@ assets: /assets/trails/abaza/
     <a class="call call--main" href="tel:112">Позвонить 112</a>
     <a class="call" href="tel:+79233959081">Поисково-спасательный отряд РХ<b>8-923-395-90-81</b></a>
     <a class="call" href="tel:+73904724852">ЕДДС г. Абазы (круглосуточно)<b>8 (39047) 2-48-52</b></a>
-    <p>Скажите, что случилось, и сообщите координаты — они появятся ниже, если разрешить геолокацию. Оставайтесь на месте, если не можете безопасно идти.</p>
+    <a class="call" href="tel:+79991789693">РИФ Абаза<b>+7 999 178-96-93</b></a>
+    <a class="call" href="tel:+79503063900">РИФ Абаза<b>+7 950 306-39-00</b></a>
+    <p class="sos-link"><a href="https://vk.com/rifabaza" target="_blank" rel="noopener">РИФ Абаза ВКонтакте</a></p>
+    <p>Заблудились или не можете идти — оставайтесь на месте и назовите номер ближайшего указателя или координаты (они появятся ниже, если разрешить геолокацию).</p>
     <p class="sos-coords" id="sos-coords" hidden></p>
     <form method="dialog"><button class="sos-close">Закрыть</button></form>
   </dialog>
