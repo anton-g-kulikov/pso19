@@ -389,6 +389,19 @@
     $('stage').addEventListener('pointerdown', (e) => { if (!lg.hidden && !lg.contains(e.target) && !lb.contains(e.target)) setLegend(false); });
     document.querySelector('[data-open="sos"]').addEventListener('click', openSos);
     window.addEventListener('resize', () => { [pano, map].forEach((p) => p && p.apply(false)); sizeCard(); });
+    // the map area can change size after the first layout (the web font arrives and the yellow message grows, the
+    // banner folds): until the visitor first touches the map, keep the «Вы здесь» marker framed
+    let touched = false;
+    $('stage').addEventListener('pointerdown', () => { touched = true; }, { once: true });
+    if (here && 'ResizeObserver' in window) {
+      let last = '';
+      new ResizeObserver(() => {
+        const z = cur(), size = z ? `${z.vw}x${z.vh}` : '';
+        if (!z || touched || size === last) return;
+        last = size;
+        revealHere(z, view);
+      }).observe($('stage'));
+    }
     const s = parseInt(qs.get('s'), 10);
     if (s >= 1 && s <= D.sights.length) openCard(s);
     if ('serviceWorker' in navigator && T.sw && location.protocol === 'https:') setupOffline();
