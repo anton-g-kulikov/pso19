@@ -1,7 +1,7 @@
 ---
 layout: trail-map
-title: "К палатке спасателей: Гладенькая, Саяногорск"
-description: "Интерактивная карта у Гладенькой (Саяногорск): жёлтые указатели и просеки ЛЭП ведут к палатке спасателей. Безопасность и экстренная помощь."
+title: "г. Гладенькая (южный склон): долина реки Сайотка, Саяногорск"
+description: "Интерактивная карта южного склона г. Гладенькая (Саяногорск): жёлтые указатели и просеки ЛЭП ведут на Черёмуховый перевал. Безопасность и экстренная помощь."
 permalink: /trails/sayanogorsk/
 assets: /assets/trails/sayanogorsk/
 ---
@@ -9,8 +9,8 @@ assets: /assets/trails/sayanogorsk/
   <header class="bar">
     <a class="bar__home" href="{{ '/' | relative_url }}"><img src="{{ '/assets/images/logo/opso-logo.svg' | relative_url }}" width="48" height="48" alt="ПСО РХ — на главную" /></a>
     <div class="bar__title">
-      <h1>К палатке спасателей</h1>
-      <p>Гладенькая · просеки ЛЭП</p>
+      <h1>г. Гладенькая (южный склон)</h1>
+      <p>долина реки Сайотка</p>
     </div>
     <button class="sos" type="button" data-open="sos" aria-haspopup="dialog">SOS</button>
   </header>
@@ -39,16 +39,19 @@ assets: /assets/trails/sayanogorsk/
         <button type="button" class="legend__close" id="legend-close" aria-label="Закрыть обозначения">×</button>
       </div>
       <ul>
-        <li><span class="lg lg--ptr"><svg viewBox="0 0 36 14" aria-hidden="true"><polygon points="1,7 4.6,2.75 16,2.75 16,11.25 4.6,11.25"/><polygon points="19,7 22.6,2.75 34,2.75 34,11.25 22.6,11.25"/></svg></span><span>Маршруты по жёлтым указателям и просекам ЛЭП (к палатке) <small id="len"></small></span></li>
+        <li><span class="lg lg--ptr"><svg viewBox="0 0 36 14" aria-hidden="true"><polygon points="1,7 4.6,2.75 16,2.75 16,11.25 4.6,11.25"/><polygon points="19,7 22.6,2.75 34,2.75 34,11.25 22.6,11.25"/></svg></span><span>Маршруты по жёлтым указателям и просекам ЛЭП (к Черёмуховому перевалу) <small id="len"></small></span></li>
+        <li><span class="lg lg--trail"></span>Дикий горнолыжный спуск по южному склону г. Гладенькая · ≈3,2 км, спуск ≈690 м</li>
         <li><span class="lg lg--num">1</span>Откуда ведут указатели — нажмите, чтобы прочитать описание</li>
-        <li><span class="lg lg--tent"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-11,8 L0,-11 L11,8 Z" fill="#fff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><path d="M0,-11 L-3,8 M0,-11 L3,8" fill="none" stroke="#141414" stroke-width="1.6"/></svg></span>Палатка спасателей</li>
+        <li><span class="lg lg--panel"></span>Информационный стенд</li>
+        <li><span class="lg lg--tent"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-11,8 L0,-11 L11,8 Z" fill="#fff" stroke="#141414" stroke-width="2.2" stroke-linejoin="round"/><path d="M0,-11 L-3,8 M0,-11 L3,8" fill="none" stroke="#141414" stroke-width="1.6"/></svg></span>Палатка для обогрева</li>
+        <li><span class="lg lg--lift"></span>Канатная дорога, подъёмник</li>
       </ul>
-      <p class="note">Линии нанесены по схеме заказчика; участки по просекам — по осям просек ЛЭП. Потеряли указатели — выйдите на просеку и идите вдоль неё на юго-восток: просеки сходятся у палатки. Не можете идти — звоните 112.</p>
+      <p class="note">Линии нанесены по схеме заказчика; участки по просекам — по осям просек ЛЭП. Потеряли указатели — выйдите на просеку и идите вдоль неё на юго-восток: просеки сходятся у Черёмухового перевала. Заблудились или не можете идти — оставайтесь на месте, звоните 112 и назовите номер ближайшего указателя или координаты.</p>
     </section>
 
     <section class="view" id="view-pano" role="tabpanel" aria-labelledby="tab-pano">
       <div class="content" id="pano-content">
-        <img id="pano-img" alt="Объёмный вид района Гладенькой: просеки ЛЭП и жёлтые указатели к палатке спасателей" draggable="false" />
+        <img id="pano-img" alt="Объёмный вид южного склона г. Гладенькая: просеки ЛЭП и жёлтые указатели к Черёмуховому перевалу, дикий горнолыжный спуск, канатные дороги" draggable="false" />
         <svg class="overlay" id="pano-ov" aria-hidden="true"></svg>
       </div>
     </section>
@@ -101,7 +104,18 @@ assets: /assets/trails/sayanogorsk/
 
       <section class="safety">
         <h2 class="h2">Безопасность у ЛЭП</h2>
-        <p>Просеки ЛЭП 500 кВ — охранная зона: не разводите костры, не ставьте палатки под проводами, не подходите к упавшим проводам и не прикасайтесь к опорам. В грозу уходите с просеки и с открытых гребней.</p>
+        <p>Просеки ЛЭП 500 кВ — охранная зона: не разводите костры и не ставьте палатки под проводами, не подходите к упавшим проводам. В грозу уходите с просеки и открытых гребней.</p>
+      </section>
+
+      <section class="radio" aria-labelledby="radio-title">
+        <h2 class="h2" id="radio-title">Радиосвязь</h2>
+        <p>Радиостанцию можно взять по согласованию с отрядом.</p>
+        <p class="radio__freq">Частоты (приём / передача) уточняются.</p>
+      </section>
+
+      <section class="donate">
+        <a class="donate__btn" href="https://qr.nspk.ru/BS1A006QAKRR2G539VLAMKH1LPAQ1L2L" target="_blank" rel="noopener">Поддержать работу отряда</a>
+        <p>Перевод через СБП: откроется приложение вашего банка.</p>
       </section>
 
       <section class="about">
@@ -115,7 +129,7 @@ assets: /assets/trails/sayanogorsk/
     <h2 id="sos-title">Экстренная помощь</h2>
     <a class="call call--main" href="tel:112">Позвонить 112</a>
     <a class="call" href="tel:+79233959081">Поисково-спасательный отряд РХ<b>8-923-395-90-81</b></a>
-    <p>Скажите, что случилось, и сообщите координаты — они появятся ниже, если разрешить геолокацию. Оставайтесь на месте, если не можете безопасно идти.</p>
+    <p>Заблудились или не можете идти — оставайтесь на месте и назовите номер ближайшего указателя или координаты (они появятся ниже, если разрешить геолокацию).</p>
     <p class="sos-coords" id="sos-coords" hidden></p>
     <form method="dialog"><button class="sos-close">Закрыть</button></form>
   </dialog>

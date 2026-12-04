@@ -224,6 +224,7 @@
 
   function routeLabels(pz, svg, key) {
     for (const l of D.labels || []) {
+      if (l.at_panel && l.at_panel === here) continue;   // the «Вы у стенда …» banner already names this place
       const p = l[key];
       const g = svgEl('g', { class: `rname rname--${l.cls}` }, svg);
       svgEl('text', { x: p.dx, y: p.dy, 'text-anchor': p.anchor, transform: `rotate(${p.rot} ${p.dx} ${p.dy})` }, g).textContent = l.text;
@@ -331,18 +332,21 @@
     const root = svgEl('g', { class: isHere ? 'mk-here' : 'mk-panel' }, svg);
     let g = root;
     if (p.off) {
-      const [ox, oy] = p.off, k = p.spurs || 2, ang = Math.atan2(oy, ox);
+      // the pointers fill the gap between the panel's point and the marker (the pin's head sits ~48 px above its tip)
+      const [ox, oy] = p.off, k = p.spurs || 2, ang = Math.atan2(oy, ox), len = Math.hypot(ox, oy);
+      const gap = Math.max(0, len - (isHere ? 48 : 14)), ux = ox / len, uy = oy / len;
       for (let i = 1; i <= k; i++) {
-        const f = i / (k + 1);
-        svgEl('polygon', { class: 'ptr-spur', points: pointerShape(ox * f, oy * f, ang, 18, 8.5) }, root);
+        const d = gap * i / (k + 1);
+        svgEl('polygon', { class: 'ptr-spur', points: pointerShape(ux * d, uy * d, ang, 16, 8) }, root);
       }
       g = svgEl('g', { transform: `translate(${ox} ${oy})` }, root);
     }
     if (isHere) {
       svgEl('path', { d: 'M0,0 l-12,-21 a14,14 0 1 1 24,0 z' }, g);
       svgEl('circle', { cx: 0, cy: -30, r: 5 }, g);
-      svgEl('rect', { x: 18, y: -50, width: 86, height: 24, rx: 4 }, g);
-      svgEl('text', { x: 61, y: -37.5 }, g).textContent = 'ВЫ ЗДЕСЬ';
+      const lx = p.label_left ? -104 : 18;   // the tag goes left of the pin when the panel says so (as on print)
+      svgEl('rect', { x: lx, y: -50, width: 86, height: 24, rx: 4 }, g);
+      svgEl('text', { x: lx + 43, y: -37.5 }, g).textContent = 'ВЫ ЗДЕСЬ';
     } else {
       svgEl('rect', { x: -7, y: -7, width: 14, height: 14, transform: 'rotate(45)' }, g);
       const t = svgEl('text', { x: 0, y: -16, 'text-anchor': 'middle' }, g); t.textContent = `Стенд ${n}`;
