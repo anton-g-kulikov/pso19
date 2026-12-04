@@ -389,6 +389,19 @@
     $('stage').addEventListener('pointerdown', (e) => { if (!lg.hidden && !lg.contains(e.target) && !lb.contains(e.target)) setLegend(false); });
     document.querySelector('[data-open="sos"]').addEventListener('click', openSos);
     window.addEventListener('resize', () => { [pano, map].forEach((p) => p && p.apply(false)); sizeCard(); });
+    // the map area can change size after the first layout (the web font arrives and the yellow message grows, the
+    // banner folds): until the visitor first touches the map, keep the «Вы здесь» marker framed
+    let touched = false;
+    $('stage').addEventListener('pointerdown', () => { touched = true; }, { once: true });
+    if (here && 'ResizeObserver' in window) {
+      let last = '';
+      new ResizeObserver(() => {
+        const z = cur(), size = z ? `${z.vw}x${z.vh}` : '';
+        if (!z || touched || size === last) return;
+        last = size;
+        revealHere(z, view);
+      }).observe($('stage'));
+    }
     const s = parseInt(qs.get('s'), 10);
     if (s >= 1 && s <= D.sights.length) openCard(s);
     if ('serviceWorker' in navigator && T.sw && location.protocol === 'https:') setupOffline();
@@ -442,6 +455,25 @@
     pano.s = Math.max(pano.vw / w, pano.vh / h);
     const focus = here ? D.panels[here].pano : D.pano.focus || [w * 0.5, h * 0.45];
     pano.centerOn(focus[0], focus[1], null, false);
+    if (here) revealHere(pano, 'pano');
+  }
+
+  // opened from a stand's QR (?p=): the «Вы здесь» marker (pin + tag, possibly set off its point) must start in view,
+  // clear of the map-type tabs at the top and the locate/zoom buttons on the right. Near the panorama's edge the view
+  // can't pan far enough, so it zooms in a step at a time until the marker fits.
+  function revealHere(pz, key) {
+    const p = D.panels[here], [x, y] = p[key], [ox, oy] = p.off || [0, 0];
+    const box = { l: ox + (p.label_left ? -106 : -14), r: ox + (p.label_left ? 14 : 106), t: oy - 52, b: oy + 4 };
+    const safe = { l: 12, r: pz.vw - 80, t: 64, b: pz.vh - 12 };
+    for (let i = 0; i < 8; i++) {
+      pz.tx = (safe.l + safe.r) / 2 - x * pz.s - (box.l + box.r) / 2;
+      pz.ty = (safe.t + safe.b) / 2 - y * pz.s - (box.t + box.b) / 2;
+      pz.apply(false);                                     // clamps to the content edges
+      const sx = pz.tx + x * pz.s, sy = pz.ty + y * pz.s;
+      if (sx + box.l >= safe.l && sx + box.r <= safe.r && sy + box.t >= safe.t && sy + box.b <= safe.b) return;
+      if (pz.s >= pz.maxS) return;
+      pz.s = Math.min(pz.maxS, pz.s * 1.2);
+    }
   }
 
   function buildMap() {
@@ -468,6 +500,7 @@
     const xs = [], ys = [];
     for (const r of Object.values(D.pointers)) for (const p of r.map) { xs.push(p[0]); ys.push(p[1]); }
     map.fitBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 50);
+    if (here) revealHere(map, 'map');
     return true;
   }
 

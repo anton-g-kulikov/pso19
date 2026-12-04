@@ -251,6 +251,8 @@ a { color: var(--yel); }
 .lg--vc { width: 24px; height: 24px; margin: 0 6px; border-radius: 50%; background: #fff; color: var(--blk); font-weight: 800; font-size: 12px; }
 .note { font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--bg2); border-left: 4px solid var(--yel); padding: 10px 12px; border-radius: 4px; }
 .safety p { font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
+.radio p { font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
+.radio .radio__freq { color: var(--mute); font-size: 13.5px; }
 .donate { margin-top: 20px; }
 .donate__btn { display: block; text-align: center; padding: 12px 14px; min-height: 44px; box-sizing: border-box; border: 2px solid var(--yel); border-radius: 10px; color: var(--yel); font-weight: 800; font-size: 15px; text-decoration: none; }
 .donate__btn:hover, .donate__btn:focus-visible { background: var(--yel); color: var(--blk); }
