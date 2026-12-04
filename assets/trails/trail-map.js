@@ -165,6 +165,16 @@
           svgEl('path', { d, class: 'pv', 'data-sw': 3 }, g);
           continue;
         }
+        if (r.style === 'lift') {   // cable car / chairlift: dark line with cross ticks, light edge (as on print)
+          svgEl('path', { d, class: 'lf-case', 'data-sw': 4.5 }, g);
+          svgEl('path', { d, class: 'lf', 'data-sw': 1.6 }, g);
+          svgEl('path', { d, class: 'lf', 'data-sw': 7, 'data-dash': '1.4 9' }, g);
+          continue;
+        }
+        if (r.style === 'area') {   // outline of an area (granite quarry): light dashed line
+          svgEl('path', { d, class: 'ar', 'data-sw': 1.4, 'data-dash': '5 3' }, g);
+          continue;
+        }
         svgEl('path', { d, class: 'tr-case', 'data-sw': w + 2.6, opacity: v ? 0.95 : 0.5 }, g);
         svgEl('path', { d, class: 'tr', 'data-sw': w, opacity: v ? 1 : 0.5 }, g);
       }
@@ -214,6 +224,7 @@
 
   function routeLabels(pz, svg, key) {
     for (const l of D.labels || []) {
+      if (l.at_panel && l.at_panel === here) continue;   // the «Вы у стенда …» banner already names this place
       const p = l[key];
       const g = svgEl('g', { class: `rname rname--${l.cls}` }, svg);
       svgEl('text', { x: p.dx, y: p.dy, 'text-anchor': p.anchor, transform: `rotate(${p.rot} ${p.dx} ${p.dy})` }, g).textContent = l.text;
@@ -315,19 +326,33 @@
     }
   }
 
-  function panelMarker(pz, svg, n, xy, isHere) {
-    const g = svgEl('g', { class: isHere ? 'mk-here' : 'mk-panel' }, svg);
+  // p.off: the marker sits off the panel's point (screen px), joined by p.spurs short pointers that lead to it
+  // (Саяногорск: «Вы здесь» below the Черёмуховый перевал crossroads, as on print)
+  function panelMarker(pz, svg, n, xy, isHere, p = {}) {
+    const root = svgEl('g', { class: isHere ? 'mk-here' : 'mk-panel' }, svg);
+    let g = root;
+    if (p.off) {
+      // the pointers fill the gap between the panel's point and the marker (the pin's head sits ~48 px above its tip)
+      const [ox, oy] = p.off, k = p.spurs || 2, ang = Math.atan2(oy, ox), len = Math.hypot(ox, oy);
+      const gap = Math.max(0, len - (isHere ? 48 : 14)), ux = ox / len, uy = oy / len;
+      for (let i = 1; i <= k; i++) {
+        const d = gap * i / (k + 1);
+        svgEl('polygon', { class: 'ptr-spur', points: pointerShape(ux * d, uy * d, ang, 16, 8) }, root);
+      }
+      g = svgEl('g', { transform: `translate(${ox} ${oy})` }, root);
+    }
     if (isHere) {
       svgEl('path', { d: 'M0,0 l-12,-21 a14,14 0 1 1 24,0 z' }, g);
       svgEl('circle', { cx: 0, cy: -30, r: 5 }, g);
-      svgEl('rect', { x: 18, y: -50, width: 86, height: 24, rx: 4 }, g);
-      svgEl('text', { x: 61, y: -37.5 }, g).textContent = 'ВЫ ЗДЕСЬ';
+      const lx = p.label_left ? -104 : 18;   // the tag goes left of the pin when the panel says so (as on print)
+      svgEl('rect', { x: lx, y: -50, width: 86, height: 24, rx: 4 }, g);
+      svgEl('text', { x: lx + 43, y: -37.5 }, g).textContent = 'ВЫ ЗДЕСЬ';
     } else {
       svgEl('rect', { x: -7, y: -7, width: 14, height: 14, transform: 'rotate(45)' }, g);
       const t = svgEl('text', { x: 0, y: -16, 'text-anchor': 'middle' }, g); t.textContent = `Стенд ${n}`;
     }
-    pz.addMarker(g, xy[0], xy[1]);
-    return g;
+    pz.addMarker(root, xy[0], xy[1]);
+    return root;
   }
 
 
@@ -338,7 +363,7 @@
   function addPanelsAndSights(pz, svg, key) {
     for (const s of D.sights) if (!crossSights.has(s.n)) marks[key][s.n] = sightMarker(pz, svg, s, s[key], openCard);
     for (const n of Object.keys(D.panels || {})) {
-      const g = panelMarker(pz, svg, n, D.panels[n][key], n === here);
+      const g = panelMarker(pz, svg, n, D.panels[n][key], n === here, D.panels[n]);
       const sn = Number(CROSS[n]);
       if (sn && D.sights[sn - 1]) {
         g.classList.add('mk'); g.setAttribute('role', 'button');
@@ -389,6 +414,19 @@
     $('stage').addEventListener('pointerdown', (e) => { if (!lg.hidden && !lg.contains(e.target) && !lb.contains(e.target)) setLegend(false); });
     document.querySelector('[data-open="sos"]').addEventListener('click', openSos);
     window.addEventListener('resize', () => { [pano, map].forEach((p) => p && p.apply(false)); sizeCard(); });
+    // the map area can change size after the first layout (the web font arrives and the yellow message grows, the
+    // banner folds): until the visitor first touches the map, keep the «Вы здесь» marker framed
+    let touched = false;
+    $('stage').addEventListener('pointerdown', () => { touched = true; }, { once: true });
+    if (here && 'ResizeObserver' in window) {
+      let last = '';
+      new ResizeObserver(() => {
+        const z = cur(), size = z ? `${z.vw}x${z.vh}` : '';
+        if (!z || touched || size === last) return;
+        last = size;
+        revealHere(z, view);
+      }).observe($('stage'));
+    }
     const s = parseInt(qs.get('s'), 10);
     if (s >= 1 && s <= D.sights.length) openCard(s);
     if ('serviceWorker' in navigator && T.sw && location.protocol === 'https:') setupOffline();
@@ -442,6 +480,25 @@
     pano.s = Math.max(pano.vw / w, pano.vh / h);
     const focus = here ? D.panels[here].pano : D.pano.focus || [w * 0.5, h * 0.45];
     pano.centerOn(focus[0], focus[1], null, false);
+    if (here) revealHere(pano, 'pano');
+  }
+
+  // opened from a stand's QR (?p=): the «Вы здесь» marker (pin + tag, possibly set off its point) must start in view,
+  // clear of the map-type tabs at the top and the locate/zoom buttons on the right. Near the panorama's edge the view
+  // can't pan far enough, so it zooms in a step at a time until the marker fits.
+  function revealHere(pz, key) {
+    const p = D.panels[here], [x, y] = p[key], [ox, oy] = p.off || [0, 0];
+    const box = { l: ox + (p.label_left ? -106 : -14), r: ox + (p.label_left ? 14 : 106), t: oy - 52, b: oy + 4 };
+    const safe = { l: 12, r: pz.vw - 80, t: 64, b: pz.vh - 12 };
+    for (let i = 0; i < 8; i++) {
+      pz.tx = (safe.l + safe.r) / 2 - x * pz.s - (box.l + box.r) / 2;
+      pz.ty = (safe.t + safe.b) / 2 - y * pz.s - (box.t + box.b) / 2;
+      pz.apply(false);                                     // clamps to the content edges
+      const sx = pz.tx + x * pz.s, sy = pz.ty + y * pz.s;
+      if (sx + box.l >= safe.l && sx + box.r <= safe.r && sy + box.t >= safe.t && sy + box.b <= safe.b) return;
+      if (pz.s >= pz.maxS) return;
+      pz.s = Math.min(pz.maxS, pz.s * 1.2);
+    }
   }
 
   function buildMap() {
@@ -468,6 +525,7 @@
     const xs = [], ys = [];
     for (const r of Object.values(D.pointers)) for (const p of r.map) { xs.push(p[0]); ys.push(p[1]); }
     map.fitBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 50);
+    if (here) revealHere(map, 'map');
     return true;
   }
 

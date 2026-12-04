@@ -76,6 +76,10 @@ a { color: var(--yel); }
 .overlay .tr { fill: none; stroke: var(--trail); stroke-linecap: round; stroke-linejoin: round; }
 .overlay .rd { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
 .mk-dot circle { fill: var(--yel); stroke: var(--blk); stroke-width: 2; }
+.overlay .lf-case { fill: none; stroke: #f4f1e8; stroke-opacity: .85; stroke-linecap: round; }
+.overlay .lf { fill: none; stroke: var(--blk); }
+.overlay .ar { fill: none; stroke: #f4f1e8; stroke-opacity: .85; }
+.ptr-spur { fill: var(--yel); stroke: var(--blk); stroke-width: 1.2; stroke-linejoin: round; }
 .overlay .pv-case { fill: none; stroke: var(--blk); stroke-opacity: .65; stroke-linecap: round; stroke-linejoin: round; }
 .overlay .pv { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .tag__bg { fill: #fff; stroke: var(--blk); stroke-width: 1.5; }
@@ -239,6 +243,7 @@ a { color: var(--yel); }
 .lg--ptr svg { width: 36px; height: 14px; overflow: visible; }
 .lg--ptr polygon { fill: var(--yel); stroke: var(--blk); stroke-width: 1.2; stroke-linejoin: round; }
 .lg--road { height: 0; border-top: 2px dashed var(--ink); border-radius: 0; opacity: .85; }
+.lg--lift { height: 2px; background: repeating-linear-gradient(90deg, var(--blk) 0 2px, transparent 2px 7px), var(--blk); box-shadow: 0 0 0 2px #f4f1e8, 0 -4px 0 -1px var(--blk), 0 4px 0 -1px var(--blk); }
 .lg--trail { height: 4px; border-radius: 2px; background: var(--trail); box-shadow: 0 0 0 1.5px #fff; }
 .lg--amb { width: 36px; height: 20px; }
 .lg--tent svg, .lg--sign svg { width: 24px; height: 24px; margin: 0 6px; }
@@ -251,6 +256,8 @@ a { color: var(--yel); }
 .lg--vc { width: 24px; height: 24px; margin: 0 6px; border-radius: 50%; background: #fff; color: var(--blk); font-weight: 800; font-size: 12px; }
 .note { font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--bg2); border-left: 4px solid var(--yel); padding: 10px 12px; border-radius: 4px; }
 .safety p { font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
+.radio p { font-size: 15px; line-height: 1.5; margin: 6px 0 0; }
+.radio .radio__freq { color: var(--mute); font-size: 13.5px; }
 .donate { margin-top: 20px; }
 .donate__btn { display: block; text-align: center; padding: 12px 14px; min-height: 44px; box-sizing: border-box; border: 2px solid var(--yel); border-radius: 10px; color: var(--yel); font-weight: 800; font-size: 15px; text-decoration: none; }
 .donate__btn:hover, .donate__btn:focus-visible { background: var(--yel); color: var(--blk); }
@@ -273,6 +280,8 @@ a { color: var(--yel); }
 .call--main { background: var(--red); color: #fff; font-size: 24px; font-weight: 800; text-align: center; }
 .sos-dlg p { font-size: 15px; line-height: 1.45; }
 .sos-coords { font-family: ui-monospace, Menlo, monospace; background: #fff; padding: 8px 10px; border-radius: 8px; }
+.sos-link { margin: 4px 0 10px; font-size: 15px; }
+.sos-link a { color: #1f5fbf; font-weight: 700; }
 .sos-close { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #c9c4b6; background: #fff; font-weight: 700; }
 .nojs { padding: 20px; }
 
