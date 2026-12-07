@@ -165,6 +165,16 @@
           svgEl('path', { d, class: 'pv', 'data-sw': 3 }, g);
           continue;
         }
+        if (r.style === 'lift') {   // cable car / chairlift: dark line with cross ticks, light edge (as on print)
+          svgEl('path', { d, class: 'lf-case', 'data-sw': 4.5 }, g);
+          svgEl('path', { d, class: 'lf', 'data-sw': 1.6 }, g);
+          svgEl('path', { d, class: 'lf', 'data-sw': 7, 'data-dash': '1.4 9' }, g);
+          continue;
+        }
+        if (r.style === 'area') {   // outline of an area (granite quarry): light dashed line
+          svgEl('path', { d, class: 'ar', 'data-sw': 1.4, 'data-dash': '5 3' }, g);
+          continue;
+        }
         svgEl('path', { d, class: 'tr-case', 'data-sw': w + 2.6, opacity: v ? 0.95 : 0.5 }, g);
         svgEl('path', { d, class: 'tr', 'data-sw': w, opacity: v ? 1 : 0.5 }, g);
       }
@@ -315,8 +325,19 @@
     }
   }
 
-  function panelMarker(pz, svg, n, xy, isHere) {
-    const g = svgEl('g', { class: isHere ? 'mk-here' : 'mk-panel' }, svg);
+  // p.off: the marker sits off the panel's point (screen px), joined by p.spurs short pointers that lead to it
+  // (Саяногорск: «Вы здесь» below the Черёмуховый перевал crossroads, as on print)
+  function panelMarker(pz, svg, n, xy, isHere, p = {}) {
+    const root = svgEl('g', { class: isHere ? 'mk-here' : 'mk-panel' }, svg);
+    let g = root;
+    if (p.off) {
+      const [ox, oy] = p.off, k = p.spurs || 2, ang = Math.atan2(oy, ox);
+      for (let i = 1; i <= k; i++) {
+        const f = i / (k + 1);
+        svgEl('polygon', { class: 'ptr-spur', points: pointerShape(ox * f, oy * f, ang, 18, 8.5) }, root);
+      }
+      g = svgEl('g', { transform: `translate(${ox} ${oy})` }, root);
+    }
     if (isHere) {
       svgEl('path', { d: 'M0,0 l-12,-21 a14,14 0 1 1 24,0 z' }, g);
       svgEl('circle', { cx: 0, cy: -30, r: 5 }, g);
@@ -326,8 +347,8 @@
       svgEl('rect', { x: -7, y: -7, width: 14, height: 14, transform: 'rotate(45)' }, g);
       const t = svgEl('text', { x: 0, y: -16, 'text-anchor': 'middle' }, g); t.textContent = `Стенд ${n}`;
     }
-    pz.addMarker(g, xy[0], xy[1]);
-    return g;
+    pz.addMarker(root, xy[0], xy[1]);
+    return root;
   }
 
 
@@ -338,7 +359,7 @@
   function addPanelsAndSights(pz, svg, key) {
     for (const s of D.sights) if (!crossSights.has(s.n)) marks[key][s.n] = sightMarker(pz, svg, s, s[key], openCard);
     for (const n of Object.keys(D.panels || {})) {
-      const g = panelMarker(pz, svg, n, D.panels[n][key], n === here);
+      const g = panelMarker(pz, svg, n, D.panels[n][key], n === here, D.panels[n]);
       const sn = Number(CROSS[n]);
       if (sn && D.sights[sn - 1]) {
         g.classList.add('mk'); g.setAttribute('role', 'button');
