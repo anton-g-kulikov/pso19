@@ -243,6 +243,7 @@ a { color: var(--yel); }
 .lg--ptr svg { width: 36px; height: 14px; overflow: visible; }
 .lg--ptr polygon { fill: var(--yel); stroke: var(--blk); stroke-width: 1.2; stroke-linejoin: round; }
 .lg--road { height: 0; border-top: 2px dashed var(--ink); border-radius: 0; opacity: .85; }
+.lg--lift { height: 2px; background: repeating-linear-gradient(90deg, var(--blk) 0 2px, transparent 2px 7px), var(--blk); box-shadow: 0 0 0 2px #f4f1e8, 0 -4px 0 -1px var(--blk), 0 4px 0 -1px var(--blk); }
 .lg--trail { height: 4px; border-radius: 2px; background: var(--trail); box-shadow: 0 0 0 1.5px #fff; }
 .lg--amb { width: 36px; height: 20px; }
 .lg--tent svg, .lg--sign svg { width: 24px; height: 24px; margin: 0 6px; }
