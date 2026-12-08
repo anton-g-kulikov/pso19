@@ -553,7 +553,7 @@
       li.appendChild(b); list.appendChild(li);
     }
     const km = (m) => (m / 1000).toFixed(1).replace('.', ',');
-    if ($('len')) $('len').textContent = D.stats || (D.lengths ? `Визит-центр → Перекрёсток троп ≈${km(D.lengths.approach)} км → Поляна квадроциклистов ≈${km(D.lengths.geroev)} км` : '');
+    if ($('len')) $('len').textContent = D.stats || (D.lengths ? `Визит-центр → Перекрёсток троп ≈${km(D.lengths.approach)}\u00a0км → Поляна квадроциклистов ≈${km(D.lengths.geroev)}\u00a0км` : '');
     const n = D.sights.length, n10 = n % 10, n100 = n % 100;
     const word = n10 === 1 && n100 !== 11 ? 'объект' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'объекта' : 'объектов';
     $('sheet-peek').textContent = D.sights_head ? `${D.sights_head} · ${n}` : `Что на маршруте · ${n} ${word}`;
@@ -579,7 +579,7 @@
       const li = document.createElement('li');
       li.className = 'dist__row' + (r.bold ? ' dist__row--total' : '') + (group !== null && r.group !== group ? ' dist__row--sep' : '');
       const lab = document.createElement('span'); lab.textContent = r.label;
-      const val = document.createElement('b'); val.textContent = (r.m / 1000).toFixed(1).replace('.', ',') + ' км';
+      const val = document.createElement('b'); val.textContent = (r.m / 1000).toFixed(1).replace('.', ',') + '\u00a0км';
       li.append(lab, val); ul.appendChild(li);
       group = r.group;
     }

@@ -2,7 +2,7 @@
 layout: contact
 title: Контакты
 permalink: /contact/
-phone: "7 923 395 90 81"
+phone: "8&nbsp;923&nbsp;395-90-81"
 email: "pso.sayan@yandex.ru"
 social:
   vk: "https://vk.com/opso19ru"
