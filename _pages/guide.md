@@ -4,7 +4,7 @@ title: Памятка туристам
 permalink: /guide/
 pdf_a6_1: /assets/docs/memo-A6-1.pdf
 pdf_a6_2: /assets/docs/memo-A6-2.pdf
-phone: "7 923 395 90 81"
+phone: "8&nbsp;923&nbsp;395-90-81"
 ---
 
 ## Перед походом
