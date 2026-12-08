@@ -276,7 +276,7 @@ a { color: var(--yel); }
   display: block; text-decoration: none; color: var(--blk); background: var(--yel);
   border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; font-weight: 600; font-size: 15px;
 }
-.call b { display: block; font-size: 22px; margin-top: 2px; }
+.call b { display: block; font-size: 22px; margin-top: 2px; white-space: nowrap; }
 .call--main { background: var(--red); color: #fff; font-size: 24px; font-weight: 800; text-align: center; }
 .sos-dlg p { font-size: 15px; line-height: 1.45; }
 .sos-coords { font-family: ui-monospace, Menlo, monospace; background: #fff; padding: 8px 10px; border-radius: 8px; }
